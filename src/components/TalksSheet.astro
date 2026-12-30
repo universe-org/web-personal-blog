@@ -1,0 +1,60 @@
+---
+import TalksMap from "./TalksMap.astro";
+import ClosingCta from "./ClosingCta.astro";
+import { ui } from "../data/site";
+import { talksSorted } from "../data/talks";
+interface Props { lang: "en" | "es" }
+const { lang } = Astro.props;
+const k = ui[lang].talks;
+const invite = ui[lang].contact.reasons[2];
+---
+<header class="page-head">
+  <h1>{k.heading}</h1>
+  <p class="lede">{k.lede}</p>
+</header>
+
+<div class="layout">
+  <ul class="talks">
+    {talksSorted.map(t => (
+      <li data-country={t.country}>
+        <h2>{t.url ? <a href={t.url} rel="noopener">{t.title[lang]}</a> : t.title[lang]}</h2>
+        <p>{t.event}, {t.location}</p>
+        <div class="tags">{t.tags.map(tag => <span class="tag">{tag}</span>)}</div>
+      </li>
+    ))}
+  </ul>
+  <TalksMap lang={lang} />
+</div>
+
+<ClosingCta lang={lang} title={invite.title} text={invite.text} />
+
+<script>
+  // The map and the list do not know each other: both mark their elements with
+  // data-country, and this links them on hover, focus, or tap.
+  const nodes = document.querySelectorAll<HTMLElement | SVGElement>("[data-country]");
+  const light = (cc: string | null) => nodes.forEach(n => {
+    const on = cc !== null && n.dataset.country === cc;
+    n.classList.toggle(n.tagName === "LI" ? "is-linked" : "is-active", on);
+  });
+  nodes.forEach(n => {
+    const on = () => light(n.dataset.country ?? null);
+    n.addEventListener("mouseenter", on);
+    n.addEventListener("focusin", on);
+    n.addEventListener("click", on);
+    n.addEventListener("mouseleave", () => light(null));
+    n.addEventListener("focusout", () => light(null));
+  });
+</script>
+
+<style>
+  .layout {
+    display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 2.5rem 3.5rem; align-items: start;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .talks { border-bottom: 1px solid var(--rule-2); }
+  li { padding: 1.25rem 0; border-top: 1px solid var(--rule-2); }
+  h2 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.4; transition: color var(--ease); }
+  li.is-linked h2 { color: var(--accent); }
+  li p { margin: 0.25rem 0 0.75rem; font-size: 0.875rem; }
+  @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+</style>

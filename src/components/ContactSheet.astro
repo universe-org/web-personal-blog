@@ -1,0 +1,49 @@
+---
+import { siteConfig, ui } from "../data/site";
+interface Props { lang: "en" | "es" }
+const { lang } = Astro.props;
+const c = ui[lang].contact;
+const mail = (subject: string) => `mailto:${siteConfig.email}?subject=${encodeURIComponent(subject)}`;
+---
+<header class="page-head">
+  <img src="/personal-photo.jpeg" alt={siteConfig.name} width="104" height="104" />
+  <div>
+    <h1>{c.heading}</h1>
+    <p class="lede">{c.lede}</p>
+  </div>
+</header>
+
+<ul class="reasons">
+  {c.reasons.map((r, i) => (
+    <li class="card">
+      <div>
+        <h2>{r.title}</h2>
+        <p>{r.text}</p>
+      </div>
+      <a href={mail(r.subject)} class:list={["btn", i === 0 && "btn-primary"]}>{r.action}</a>
+    </li>
+  ))}
+</ul>
+
+<section class="other">
+  <h2>{c.otherTitle}</h2>
+  <p>
+    <a href={siteConfig.social.linkedin} rel="noopener">LinkedIn</a>
+    <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+  </p>
+</section>
+
+<style>
+  .page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem 2rem; }
+  .page-head img { border-radius: 50%; object-fit: cover; object-position: 68% 12%; }
+  .reasons { display: grid; gap: 0.875rem; margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+  .reasons li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; }
+  .reasons div { flex: 1 1 20rem; }
+  h2 { font-size: 1.25rem; }
+  .reasons p { margin-top: 0.375rem; }
+  .btn { min-width: 13rem; }
+  .other { margin-top: 3.5rem; }
+  .other p { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 0.75rem; }
+  .other a { overflow-wrap: anywhere; }
+  @media (max-width: 600px) { .btn { width: 100%; } }
+</style>

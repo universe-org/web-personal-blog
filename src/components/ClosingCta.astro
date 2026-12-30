@@ -1,0 +1,23 @@
+---
+import { ui } from "../data/site";
+interface Props { lang: "en" | "es"; title: string; text?: string }
+const { lang, title, text } = Astro.props;
+---
+<section class="closing">
+  <div>
+    <h2>{title}</h2>
+    {text && <p>{text}</p>}
+  </div>
+  <a href={`/${lang}/contact/`} class="btn btn-primary">{ui[lang].nav.contact}</a>
+</section>
+
+<style>
+  .closing {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.75rem 3rem;
+    margin-top: var(--gap); padding: clamp(1.75rem, 4vw, 3rem);
+    border-radius: 28px; border: 1px solid var(--rule);
+    background: linear-gradient(115deg, var(--bad-soft), var(--accent-soft));
+  }
+  .closing div { flex: 1 1 22rem; }
+  p { margin-top: 0.75rem; max-width: 56ch; }
+</style>

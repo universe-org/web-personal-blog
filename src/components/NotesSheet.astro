@@ -1,0 +1,21 @@
+---
+import PostList from "./PostList.astro";
+import { ui } from "../data/site";
+import { getPosts } from "../data/posts";
+interface Props { lang: "en" | "es" }
+const { lang } = Astro.props;
+const b = ui[lang].blog;
+const posts = await getPosts(lang);
+---
+<header class="page-head">
+  <h1>{b.heading}</h1>
+  <p class="lede">{b.lede}</p>
+</header>
+
+<div class="list">
+  {posts.length > 0 ? <PostList lang={lang} posts={posts} /> : <p class="card">{b.empty}</p>}
+</div>
+
+<style>
+  .list { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+</style>

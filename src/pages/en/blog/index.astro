@@ -1,0 +1,10 @@
+---
+import Base from "../../../layouts/Base.astro";
+import NotesSheet from "../../../components/NotesSheet.astro";
+import { ui } from "../../../data/site";
+
+const lang = "en";
+---
+<Base lang={lang} title={ui[lang].blog.heading} description={ui[lang].blog.lede}>
+  <NotesSheet lang={lang} />
+</Base>

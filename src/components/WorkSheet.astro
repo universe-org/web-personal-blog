@@ -1,0 +1,43 @@
+---
+import ClosingCta from "./ClosingCta.astro";
+import { ui } from "../data/site";
+import { projects } from "../data/projects";
+interface Props { lang: "en" | "es" }
+const { lang } = Astro.props;
+const w = ui[lang].work;
+---
+<header class="page-head">
+  <h1>{w.heading}</h1>
+  <p class="lede">{w.lede}</p>
+</header>
+
+<div class="projects">
+  {projects.map(p => (
+    <article>
+      <p class="kind">{w.kinds[p.kind]}</p>
+      <div>
+        <h2>{p.title[lang]}</h2>
+        <p>{p.description[lang]}</p>
+        <div class="tags">{p.tags.map(t => <span class="tag">{t}</span>)}</div>
+        <p class="links">
+          {p.links
+            ? p.links.map(l => <a href={l.url} rel="noopener">{l.label}</a>)
+            : w.onRequest}
+        </p>
+      </div>
+    </article>
+  ))}
+</div>
+
+<ClosingCta lang={lang} title={ui[lang].home.closingTitle} text={ui[lang].home.closingText} />
+
+<style>
+  .projects { margin-top: clamp(2.5rem, 6vw, 4.5rem); border-bottom: 1px solid var(--rule-2); }
+  article { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 0.5rem 2rem; padding: 2.25rem 0; border-top: 1px solid var(--rule-2); }
+  .kind { font-size: 0.9375rem; color: var(--text-3); padding-top: 0.25rem; }
+  h2 { font-size: 1.5rem; }
+  h2 + p { margin-top: 0.75rem; max-width: 64ch; }
+  .tags { margin-top: 1.25rem; }
+  .links { display: flex; gap: 1.25rem; margin-top: 1.25rem; font-size: 0.9375rem; color: var(--text-3); }
+  @media (max-width: 700px) { article { grid-template-columns: minmax(0, 1fr); } }
+</style>

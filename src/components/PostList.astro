@@ -1,0 +1,33 @@
+---
+import { ui } from "../data/site";
+import { postSlug, readingMinutes, formatDate, type Post } from "../data/posts";
+interface Props { lang: "en" | "es"; posts: Post[] }
+const { lang, posts } = Astro.props;
+const b = ui[lang].blog;
+---
+<ul class="posts">
+  {posts.map(p => (
+    <li>
+      <a href={`/${lang}/blog/${postSlug(p)}/`}>
+        <p class="meta">
+          {p.data.draft ? b.draft : formatDate(p.data.date, lang)}, {readingMinutes(p)} {b.minRead}
+        </p>
+        <h3>{p.data.title}</h3>
+        <p>{p.data.excerpt}</p>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .posts { border-bottom: 1px solid var(--rule-2); }
+  a {
+    display: grid; grid-template-columns: 13rem minmax(0, 1fr); column-gap: 2rem;
+    padding: 1.75rem 0; border-top: 1px solid var(--rule-2); text-decoration: none; color: inherit;
+  }
+  .meta { grid-row: span 2; font-size: 0.875rem; color: var(--text-3); padding-top: 0.25rem; }
+  h3 { font-size: 1.3125rem; transition: color var(--ease); }
+  h3 + p { margin-top: 0.5rem; max-width: 62ch; }
+  a:hover h3 { color: var(--accent); }
+  @media (max-width: 700px) { a { grid-template-columns: minmax(0, 1fr); } .meta { grid-row: auto; margin-bottom: 0.5rem; } }
+</style>

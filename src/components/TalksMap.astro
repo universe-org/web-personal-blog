@@ -1,0 +1,49 @@
+---
+import { ui } from "../data/site";
+import { talksByCountry } from "../data/talks";
+import { countries, countryByCode, MAP_WIDTH, MAP_HEIGHT } from "../data/worldMap";
+
+interface Props { lang: "en" | "es" }
+const { lang } = Astro.props;
+const k = ui[lang].talks;
+
+const active = new Set(talksByCountry.map(g => g.country));
+const names = new Intl.DisplayNames([lang], { type: "region" });
+
+// One marker per country, not per talk.
+const markers = talksByCountry.flatMap(g => {
+  const c = countryByCode(g.country);
+  return c ? [{ ...g, cx: c.cx, cy: c.cy, name: names.of(g.country) }] : [];
+});
+---
+<figure>
+  <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-label={k.mapAria}>
+    {countries.map(c => {
+      const on = c.cc && active.has(c.cc);
+      return <path d={c.d} class={on ? "country has-talks" : "country"} data-country={on ? c.cc : undefined} />;
+    })}
+    {markers.map(m => (
+      <g class="marker" data-country={m.country}>
+        <circle cx={m.cx} cy={m.cy} r="40" class="hit" />
+        <circle cx={m.cx} cy={m.cy} r="9" class="point" />
+      </g>
+    ))}
+  </svg>
+  <figcaption>
+    {markers.map(m => (
+      <span data-country={m.country}>{m.name}: {m.count} {m.count === 1 ? k.one : k.many}</span>
+    ))}
+  </figcaption>
+</figure>
+
+<style>
+  svg { display: block; width: 100%; height: auto; }
+  .country { fill: var(--bg-3); stroke: var(--bg); stroke-width: 0.8; pointer-events: none; }
+  .country.has-talks { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; pointer-events: auto; transition: fill var(--ease); }
+  .country.has-talks.is-active { fill: var(--accent); }
+  .hit { fill: transparent; }
+  .point { fill: var(--accent); stroke: var(--bg); stroke-width: 3; transition: r var(--ease); }
+  .marker.is-active .point { r: 13px; }
+  figcaption { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 1rem; font-size: 0.875rem; color: var(--text-2); }
+  figcaption .is-active { color: var(--accent); }
+</style>

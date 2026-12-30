@@ -1,0 +1,116 @@
+---
+import EgressLab from "./EgressLab.astro";
+import PostList from "./PostList.astro";
+import ClosingCta from "./ClosingCta.astro";
+import { ui } from "../data/site";
+import { certifications, certificationCount } from "../data/credentials";
+import { getPosts } from "../data/posts";
+
+interface Props { lang: "en" | "es" }
+const { lang } = Astro.props;
+const h = ui[lang].home;
+const posts = (await getPosts(lang)).slice(0, 3);
+
+const figures = [
+  { value: "5+", label: h.figures.years },
+  { value: String(certificationCount), label: h.figures.certs },
+  { value: "4", label: `${h.figures.clouds}: AWS, Azure, GCP, OCI` },
+  { value: "Kubestronaut", label: h.figures.cncf },
+];
+---
+<section class="hero">
+  <p class="where"><span class="dot" aria-hidden="true"></span>{ui[lang].common.available}</p>
+  <h1>{h.headlineLead} {h.headlineMid} <span class="prism">{h.headlineAccent}</span>.</h1>
+  <p class="lede">{h.lede}</p>
+  <div class="btn-row">
+    <a href={`/${lang}/contact/`} class="btn btn-primary">{ui[lang].nav.contact}</a>
+    {posts.length > 0
+      ? <a href={`/${lang}/blog/`} class="btn">{h.ctaBlog}</a>
+      : <a href={`/${lang}/portfolio/`} class="btn">{h.ctaWork}</a>}
+  </div>
+</section>
+
+<section class="lab-row">
+  <div>
+    <h2>{h.labTitle}</h2>
+    <p>{h.labText}</p>
+  </div>
+  <EgressLab lang={lang} />
+</section>
+
+<section>
+  <h2>{h.servicesTitle}</h2>
+  <div class="services">
+    {ui[lang].services.map(s => (
+      <article class="card">
+        <h3>{s.title}</h3>
+        <p>{s.description}</p>
+      </article>
+    ))}
+  </div>
+</section>
+
+{posts.length > 0 && (
+  <section>
+    <div class="row-head">
+      <h2>{h.latestTitle}</h2>
+      <a href={`/${lang}/blog/`}>{h.allPosts}</a>
+    </div>
+    <PostList lang={lang} posts={posts} />
+  </section>
+)}
+
+<section>
+  <h2>{h.certsTitle}</h2>
+  <dl class="figures">
+    {figures.map(f => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+  </dl>
+  <dl class="certs">
+    {certifications.map(g => (
+      <div>
+        <dt>{g.vendor}</dt>
+        <dd>{g.items.join(", ")}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<ClosingCta lang={lang} title={h.closingTitle} text={h.closingText} />
+
+<style>
+  section + section { margin-top: var(--gap); }
+  .hero + section { margin-top: clamp(3.5rem, 6vw, 5rem); }
+
+  .where { display: flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; margin-bottom: 1.75rem; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .hero h1 { font-size: clamp(2.625rem, 7.2vw, 5.5rem); max-width: 14ch; }
+  .hero .lede { margin-top: 1.75rem; }
+  .hero .btn-row { margin-top: 2.5rem; }
+
+  .lab-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 4rem; align-items: center; }
+  .lab-row p { margin-top: 1rem; max-width: 44ch; }
+
+  .services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem; margin-top: 2rem; }
+  .services p { margin-top: 0.625rem; font-size: 0.9375rem; }
+
+  .row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+  .row-head a { font-size: 0.9375rem; }
+
+  .figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr); gap: 1.5rem; margin-top: 2rem; }
+  .figures div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.5rem; }
+  .figures dd { font-size: clamp(1.875rem, 4vw, 2.75rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.1; }
+  .figures dt { font-size: 0.875rem; line-height: 1.45; color: var(--text-3); }
+
+  .certs { margin-top: 2.5rem; border-bottom: 1px solid var(--rule-2); }
+  .certs div { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0.25rem 2rem; padding: 0.875rem 0; border-top: 1px solid var(--rule-2); }
+  .certs dt { font-weight: 600; font-size: 0.9375rem; }
+  .certs dd { color: var(--text-2); font-size: 0.9375rem; line-height: 1.5; }
+
+  @media (max-width: 860px) { .lab-row { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 700px) {
+    .services { grid-template-columns: minmax(0, 1fr); }
+    .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .figures div:last-child { grid-column: span 2; }
+    .certs div { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

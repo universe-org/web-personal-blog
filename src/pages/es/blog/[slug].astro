@@ -1,0 +1,14 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ArticleSheet from "../../../components/ArticleSheet.astro";
+import { getPosts, postSlug } from "../../../data/posts";
+
+export async function getStaticPaths() {
+  return (await getPosts("es")).map(post => ({ params: { slug: postSlug(post) }, props: { post } }));
+}
+const lang = "es";
+const { post } = Astro.props;
+---
+<Base lang={lang} title={post.data.title} description={post.data.excerpt} article noindex={post.data.draft}>
+  <ArticleSheet lang={lang} post={post} />
+</Base>

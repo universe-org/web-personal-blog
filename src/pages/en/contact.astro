@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import ContactSheet from "../../components/ContactSheet.astro";
+import { ui } from "../../data/site";
+
+const lang = "en";
+---
+<Base lang={lang} title={ui[lang].contact.heading} description={ui[lang].contact.lede}>
+  <ContactSheet lang={lang} />
+</Base>
