@@ -7,10 +7,10 @@ type Skin = "dots" | "bands" | "grid" | "waves" | "net";
 export const PLANETS: Record<TopicId, { r: number; s: number; k: number; a: number; v: number; skin: Skin; ring?: boolean }> = {
   security: { r: 0.58, s: 0.062, k: 0, a: 3.5, v: 0.145, skin: "dots", ring: true },
   cloud: { r: 0.76, s: 0.078, k: 1, a: 5.4, v: 0.105, skin: "bands" },
-  platforms: { r: 0.95, s: 0.068, k: 0.45, a: 1.2, v: 0.078, skin: "bands" },
+  platforms: { r: 0.95, s: 0.068, k: 0.45, a: 0.5, v: 0.078, skin: "bands" },
   automation: { r: 0.4, s: 0.04, k: 0.05, a: 0.4, v: 0.2, skin: "dots" },
   observability: { r: 0.95, s: 0.046, k: 0.85, a: 4.3, v: 0.078, skin: "waves" },
-  "ai-agents": { r: 1.14, s: 0.056, k: 0.22, a: 2.75, v: 0.058, skin: "net", ring: true },
+  "ai-agents": { r: 1.14, s: 0.056, k: 0.22, a: 2, v: 0.058, skin: "net", ring: true },
   kubernetes: { r: 0.76, s: 0.042, k: 0.72, a: 2.35, v: 0.105, skin: "grid" },
 };
 
@@ -27,7 +27,7 @@ const LINKS = NODES.flatMap((a, i) => NODES.slice(i + 1).flatMap((b, j) =>
 
 export interface Body { x: number; y: number; rad: number; c: RGB; skin: Skin; ring?: boolean; tilt: number; spin: number; /** Unit vector to the light. */ light: [number, number] }
 
-export function drawPlanet({ ctx, pal, t }: View, { x, y, rad, c, skin, ring, tilt, spin, light: [lx, ly] }: Body, behind?: () => void, front?: () => void) {
+export function drawPlanet({ ctx, pal, t }: View, { x, y, rad, c, skin, ring, tilt, spin, light: [lx, ly] }: Body) {
   const big = rad > 60;
   const rings = (from: number, to: number) => {
     if (!ring) return;
@@ -38,7 +38,7 @@ export function drawPlanet({ ctx, pal, t }: View, { x, y, rad, c, skin, ring, ti
     }
     ctx.lineCap = "round";
   };
-  behind?.(); rings(Math.PI, TAU);
+  rings(Math.PI, TAU);
 
   const g = ctx.createRadialGradient(x + lx * rad * 0.62, y + ly * rad * 0.62, rad * 0.05, x + lx * rad * 0.3, y + ly * rad * 0.3, rad * 1.45);
   g.addColorStop(0, css(mix(c, WHITE, big ? 0.4 : 0.55))); g.addColorStop(0.35, css(c)); g.addColorStop(1, css(mix(c, pal.shade, pal.dark ? 0.86 : 0.6)));
@@ -90,7 +90,7 @@ export function drawPlanet({ ctx, pal, t }: View, { x, y, rad, c, skin, ring, ti
     n.addColorStop(0, css(pal.shade, 0)); n.addColorStop(1, css(pal.shade, pal.dark ? 0.8 : 0.4)); ctx.fillStyle = n; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
   }
   ctx.restore();
-  rings(0, Math.PI); front?.();
+  rings(0, Math.PI);
 }
 
 const STARS = Array.from({ length: 260 }, (_, i) => [seeded(i + 1), seeded(i + 400), seeded(i + 900)]);

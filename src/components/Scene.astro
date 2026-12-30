@@ -3,7 +3,7 @@
 // the component that uses the scene imports it. Place it inside a positioned
 // header: it fills that box, behind the text. The slot takes links over the drawing.
 import { ui } from "../data/site";
-interface Props { lang: "en" | "es"; name: "universe" | "layers" | "planet"; labels?: readonly string[]; [data: `data-${string}`]: string | number }
+interface Props { lang: "en" | "es"; name: "universe" | "layers" | "topic"; labels?: readonly string[]; [data: `data-${string}`]: string | number }
 const { lang, name, labels, ...data } = Astro.props;
 const c = ui[lang].common;
 ---

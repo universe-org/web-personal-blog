@@ -51,7 +51,7 @@ pueden divergir.
 | `/{lang}/talks/` | `TalksSheet` (con `TalksMap`) |
 | `/{lang}/portfolio/` | `WorkSheet` (con `Scene` "layers", `CaseEvidence`, `ProjectMeta`) |
 | `/{lang}/about/` | `AboutSheet` ("Sobre mí", con las certificaciones) |
-| `/{lang}/topics/<id>/` | `TopicSheet` (con `Scene` "planet", `PostList`) |
+| `/{lang}/topics/<id>/` | `TopicSheet` (con `Scene` "topic", `PostList`) |
 | `/{lang}/contact/` | `ContactSheet` ("Hablemos") |
 | `/{lang}/rss.xml`, `/sitemap.xml` | `src/data/feeds.ts` |
 
@@ -108,13 +108,15 @@ Todo token de color existe en `:root` (claro) **y** en `html.dark`.
 - La portada es el universo de temas, no los laboratorios: el inicio solo enlaza charlas, proyectos y artículos en
   filas. La evidencia de cada caso vive en Proyectos y en los artículos.
 - `Scene.astro` es el marco de las escenas (canvas 2D, sin librerías). `src/scripts/scene.ts` pone
-  tamaño, paleta por tema y pausa; `universe.ts`, `planet.ts` y `layers.ts` dibujan. Se detienen fuera de
+  tamaño, paleta por tema y pausa; `universe.ts`, `topic.ts` y `layers.ts` dibujan. Se detienen fuera de
   pantalla, con el botón y con `prefers-reduced-motion`: mantén las tres.
 - Cada planeta es un enlace real (`<a>`) que `universe.ts` mueve sobre su dibujo: funciona con mouse,
   teclado, toque y sin JavaScript. Al apuntarlo, el universo se detiene.
 - Un tema nuevo necesita su entrada en `topics.ts` (nombre, frase y certificaciones), su planeta en
-  `planets.ts` y su id en `content.config.ts`. No agregues un tema sin contenido que mostrar.
-- En la página de un tema, cada luna es un artículo, proyecto o charla de esa página.
+  `planets.ts`, su figura en `scripts/figures/<id>.ts` y su id en `content.config.ts`. No agregues un tema sin contenido que mostrar.
+- Los planetas viven solo en el inicio. La página de un tema muestra una **figura propia de ese tema**
+  (escudo, nube, plantilla, engranajes, paneles, robot, barco). Cada figura se carga solo en su página, cabe
+  en unas 11 unidades y se dibuja con las piezas de `iso.ts`, que también usan las capas de Proyectos.
 - Usa `clear()` para que nada quede detrás del texto: una estrella entre dos palabras parece un punto.
 - Una sección a todo el ancho usa `100cqw` (el `body` es el contenedor), nunca `100vw`.
 - El halo es un `background` del `body`. No lo pases a un elemento posicionado: así generó 260 px

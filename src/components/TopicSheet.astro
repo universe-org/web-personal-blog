@@ -11,7 +11,7 @@ const t = ui[lang], { posts, projects, talks, certs } = await topicContent(topic
 <header class="scene-head">
   <h1>{topics[topic].name[lang]}</h1>
   <p class="lede">{topics[topic].text[lang]}</p>
-  <Scene lang={lang} name="planet" data-topic={topic} data-moons={posts.length + projects.length + talks.length} />
+  <Scene lang={lang} name="topic" data-topic={topic} />
 </header>
 
 {posts.length > 0 && (
@@ -61,7 +61,7 @@ const t = ui[lang], { posts, projects, talks, certs } = await topicContent(topic
   <ul>{topicIds.filter(id => id !== topic).map(id => <li><a href={`/${lang}/topics/${id}/`} class="btn">{topics[id].name[lang]}</a></li>)}</ul>
 </nav>
 
-<script>import "../scripts/planet";</script>
+<script>import "../scripts/topic";</script>
 
 <style>
   .scene-head { min-height: 32rem; }
@@ -71,7 +71,7 @@ const t = ui[lang], { posts, projects, talks, certs } = await topicContent(topic
   .more { margin-top: var(--gap); }
   .more ul { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
   @media (max-width: 1000px) {
-    .scene-head { min-height: 0; padding-bottom: min(84cqw, 27rem); }
+    .scene-head { min-height: 0; padding-bottom: calc(min(84cqw, 27rem) + 2.5rem); }
     .scene-head .lede { max-width: 54ch; }
   }
 </style>
