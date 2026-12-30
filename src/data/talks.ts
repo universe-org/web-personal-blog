@@ -2,6 +2,8 @@
 // The page shows title, event, place, and tags. Nothing else, on purpose.
 // `date` is never displayed: it only sorts the list, newest first.
 
+import type { TopicId } from "./topics";
+
 export type Lang = "en" | "es";
 
 export interface Talk {
@@ -12,6 +14,7 @@ export interface Talk {
   country: string;    // ISO 3166-1 alpha-2, links the talk to the map
   date: string;       // ISO, sorting only
   url?: string;       // slides or recording; makes the title a link
+  topics: TopicId[];  // the planets it appears under
   tags: string[];
 }
 
@@ -26,6 +29,7 @@ export const talks: Talk[] = [
       en: "Your agent can call anywhere: egress containment with Cilium",
       es: "Tu agente puede llamar a cualquier lado: contención de egress con Cilium",
     },
+    topics: ["security", "ai-agents", "kubernetes"],
     tags: ["Cilium", "Kubernetes", "eBPF", "Hubble"],
   },
   {
@@ -38,6 +42,7 @@ export const talks: Talk[] = [
       en: "Building Golden Paths for your team with Backstage",
       es: "Construyendo Golden Paths para tu equipo con Backstage",
     },
+    topics: ["platforms", "automation"],
     tags: ["Backstage", "Platform Engineering", "Helm"],
   },
   {
@@ -50,6 +55,7 @@ export const talks: Talk[] = [
       en: "Your Pull Request as a firewall",
       es: "Tu Pull Request como firewall",
     },
+    topics: ["security", "automation"],
     tags: ["GitHub", "DevSecOps", "Branch protection"],
   },
 ];

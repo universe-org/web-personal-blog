@@ -1,7 +1,7 @@
 # devopsuniverse.cloud
 
-Sitio personal de David Aguirre: artículos, charlas y proyectos de DevSecOps e ingeniería de
-plataforma. Estático, en español e inglés, hecho con [Astro](https://astro.build).
+DevOps Universe, el blog de David Aguirre: artículos, charlas y proyectos de seguridad, nube y
+plataformas. Estático, en español e inglés, hecho con [Astro](https://astro.build).
 
 ## Desarrollo
 
@@ -20,7 +20,8 @@ npm run preview
 |---|---|
 | Textos de interfaz (EN/ES), email y redes | `src/data/site.ts` |
 | Charlas | `src/data/talks.ts` |
-| Proyectos | `src/data/projects.ts` |
+| Proyectos, contados como casos | `src/data/projects.ts` |
+| Evidencia de cada proyecto | `src/data/evidence.ts` |
 | Certificaciones | `src/data/credentials.ts` |
 | Un artículo | `src/content/posts/<slug>/{es,en}.md` |
 | Colores, tipografía, barra y pie | `src/layouts/Base.astro` |

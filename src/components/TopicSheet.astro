@@ -1,0 +1,77 @@
+---
+import Scene from "./Scene.astro";
+import PostList from "./PostList.astro";
+import { ui } from "../data/site";
+import { topics, topicIds, topicContent, type TopicId } from "../data/topics";
+
+interface Props { lang: "en" | "es"; topic: TopicId }
+const { lang, topic } = Astro.props;
+const t = ui[lang], { posts, projects, talks, certs } = await topicContent(topic, lang);
+---
+<header class="scene-head">
+  <h1>{topics[topic].name[lang]}</h1>
+  <p class="lede">{topics[topic].text[lang]}</p>
+  <Scene lang={lang} name="planet" data-topic={topic} data-moons={posts.length + projects.length + talks.length} />
+</header>
+
+{posts.length > 0 && (
+  <section>
+    <h2>{t.blog.heading}</h2>
+    <div class="posts-box"><PostList lang={lang} posts={posts} /></div>
+  </section>
+)}
+
+{projects.length > 0 && (
+  <section>
+    <h2>{t.work.heading}</h2>
+    <ul class="rows">
+      {projects.map(p => (
+        <li>
+          <h3><a href={`/${lang}/portfolio/#${p.slug}`}>{p.title[lang]}</a></h3>
+          <p>{t.work.kinds[p.kind]}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+{talks.length > 0 && (
+  <section>
+    <h2>{t.talks.heading}</h2>
+    <ul class="rows">
+      {talks.map(k => (
+        <li>
+          <h3><a href={`/${lang}/talks/#${k.slug}`}>{k.title[lang]}</a></h3>
+          <p>{k.event}, {k.location}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+{certs.length > 0 && (
+  <section>
+    <h2>{t.about.certsTitle}</h2>
+    <ul class="rows">{certs.map(c => <li><h3>{c.vendor}</h3><p>{c.items.join(", ")}</p></li>)}</ul>
+  </section>
+)}
+
+<nav class="more" aria-labelledby="more-topics">
+  <h2 id="more-topics">{t.topics.more}</h2>
+  <ul>{topicIds.filter(id => id !== topic).map(id => <li><a href={`/${lang}/topics/${id}/`} class="btn">{topics[id].name[lang]}</a></li>)}</ul>
+</nav>
+
+<script>import "../scripts/planet";</script>
+
+<style>
+  .scene-head { min-height: 32rem; }
+  .scene-head .lede { max-width: 34ch; }
+  section { margin-top: clamp(3rem, 6vw, 4.5rem); }
+  .posts-box { margin-top: 1.5rem; }
+  .more { margin-top: var(--gap); }
+  .more ul { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+  @media (max-width: 1000px) {
+    .scene-head { min-height: 0; padding-bottom: min(84cqw, 27rem); }
+    .scene-head .lede { max-width: 54ch; }
+  }
+</style>

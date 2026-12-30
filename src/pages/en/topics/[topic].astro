@@ -1,0 +1,12 @@
+---
+import Base from "../../../layouts/Base.astro";
+import TopicSheet from "../../../components/TopicSheet.astro";
+import { topics, topicIds } from "../../../data/topics";
+
+export const getStaticPaths = () => topicIds.map(topic => ({ params: { topic }, props: { topic } }));
+const lang = "en";
+const { topic } = Astro.props;
+---
+<Base lang={lang} title={topics[topic].name[lang]} description={topics[topic].text[lang]}>
+  <TopicSheet lang={lang} topic={topic} />
+</Base>

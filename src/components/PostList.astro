@@ -10,7 +10,7 @@ const b = ui[lang].blog;
     <li>
       <a href={`/${lang}/blog/${postSlug(p)}/`}>
         <p class="meta">
-          {p.data.draft ? b.draft : formatDate(p.data.date, lang)}, {readingMinutes(p)} {b.minRead}
+          {p.data.draft ? b.draft : formatDate(p.data.date, lang)}, <span>{readingMinutes(p)} {b.minRead}</span>
         </p>
         <h3>{p.data.title}</h3>
         <p>{p.data.excerpt}</p>
@@ -26,6 +26,7 @@ const b = ui[lang].blog;
     padding: 1.75rem 0; border-top: 1px solid var(--rule-2); text-decoration: none; color: inherit;
   }
   .meta { grid-row: span 2; font-size: 0.875rem; color: var(--text-3); padding-top: 0.25rem; }
+  .meta span { white-space: nowrap; }
   h3 { font-size: 1.3125rem; transition: color var(--ease); }
   h3 + p { margin-top: 0.5rem; max-width: 62ch; }
   a:hover h3 { color: var(--accent); }

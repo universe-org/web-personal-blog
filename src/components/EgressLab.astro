@@ -1,19 +1,18 @@
 ---
-// Interactive figure on the home page. Radio inputs plus CSS :has(), no script.
+// Interactive figure for the Cilium article. Radio inputs plus CSS :has(), no script.
 import { ui } from "../data/site";
 import { labSteps } from "../data/egressLab";
 
 interface Props { lang: "en" | "es" }
 const { lang } = Astro.props;
-const h = ui[lang].home;
-const last = labSteps.length - 1;
+const t = ui[lang].lab;
 ---
 <div class="lab">
   <fieldset class="lab-steps">
-    <legend>{h.labPick}</legend>
+    <legend>{t.pick}</legend>
     {labSteps.map((s, i) => (
       <label>
-        <input type="radio" name="lab-step" value={s.id} checked={i === last} />
+        <input type="radio" name="lab-step" value={s.id} checked={i === 0} />
         <span>{s.policy[lang]}</span>
       </label>
     ))}
@@ -22,19 +21,19 @@ const last = labSteps.length - 1;
   {labSteps.map(s => (
     <table data-step={s.id}>
       <caption class="sr">{s.policy[lang]}</caption>
-      <thead><tr><th scope="col">{h.labTarget}</th><th scope="col">{h.labVerdict}</th></tr></thead>
+      <thead><tr><th scope="col">{t.target}</th><th scope="col">{t.verdict}</th></tr></thead>
       <tbody>
         {s.rows.map(r => (
           <tr>
             <th scope="row"><code>{r.target}</code></th>
-            <td><span class={`verdict is-${r.verdict}`}>{h.verdicts[r.verdict]}{r.source === "test" && " *"}</span></td>
+            <td><span class={`verdict is-${r.verdict}`}>{t.verdicts[r.verdict]}{r.source === "test" && " *"}</span></td>
           </tr>
         ))}
       </tbody>
     </table>
   ))}
 
-  <p class="lab-note">{h.labNote} <span class="lab-star">{h.labTestNote}</span></p>
+  <p class="lab-note">{t.note} <span class="lab-star">{t.testNote}</span></p>
 </div>
 
 <style>

@@ -1,11 +1,12 @@
 ---
 title: "Tu agente puede llamar a cualquier lado"
-excerpt: "Cómo encerrar en Kubernetes una carga que elige sus propios destinos: denegar todo, abrir el DNS y permitir un solo dominio con Cilium. Con lo que Hubble registró en cada paso y lo que esta política no resuelve."
+excerpt: "Cómo encerrar en Kubernetes una carga que elige sus propios destinos: denegar todo, abrir el DNS y permitir un solo dominio con Cilium. Con lo que mostraron Hubble y la prueba de conectividad, y lo que esta política no resuelve."
 date: 2026-12-29
+topics: ["security", "ai-agents", "kubernetes", "observability"]
 tags: ["Kubernetes", "Cilium", "Hubble", "Seguridad de red"]
 level: "Intermedio"
 validated: "kind, Kubernetes 1.35.5 y Cilium 1.20.1, en septiembre de 2026"
-draft: true
+lab: egress
 ---
 
 ## El problema
@@ -43,13 +44,13 @@ spec:
 
 Es una `NetworkPolicy` estándar. Declara que controla la salida y no permite ninguna, así que todo queda bloqueado.
 
-Lo interesante es **qué** se bloquea. En Hubble no aparece ningún intento hacia `httpbin.org`. Aparece esto:
+Lo interesante es **qué** se bloquea. En Hubble no aparece ningún intento hacia `httpbin.org`. Aparece esto (resumo los registros para que se lean mejor):
 
 ```text
 agent -> kube-system/coredns:53  UDP  DROPPED  (POLICY_DENIED)
 ```
 
-El pod nunca llegó a intentar la conexión: no pudo resolver el nombre. Si aplicas un *default deny* y tus aplicaciones fallan con errores de DNS, esta es la causa.
+El pod nunca llegó a intentar la conexión: no pudo resolver el nombre. Si aplicas un *default deny* y tus aplicaciones fallan con errores de DNS, empieza por revisar esto.
 
 ## Paso 2: abrir solo el DNS
 
@@ -119,11 +120,15 @@ spec:
 | Ninguna | permitido | permitido | permitido |
 | Denegar todo | bloqueado | no resuelve | no resuelve |
 | + DNS | permitido | bloqueado | bloqueado |
-| + Dominio | permitido | permitido | bloqueado |
+| + Dominio | permitido | permitido \* | bloqueado |
+
+\* Resultado de la prueba de conectividad. Ese flujo no está en la captura de Hubble.
 
 También probé el atajo obvio: resolver la IP de `wttr.in` y conectarme a ella sin usar el nombre. Sigue bloqueado, porque esa IP no corresponde a ningún dominio permitido.
 
 ## Lo que esta política no resuelve
+
+Esta parte no sale de pruebas del laboratorio, sino de la documentación y de cómo funciona la política.
 
 **Decide el dónde, no el qué.** Permitir `api.github.com` permite cualquier repositorio al que alcance el token. El método, la ruta y los datos enviados quedan fuera de su vista.
 
@@ -133,7 +138,7 @@ También probé el atajo obvio: resolver la IP de `wttr.in` y conectarme a ella 
 
 **Al final se permiten IPs.** Cilium no lee el dominio en cada paquete: permite las IPs que aprendió para ese nombre. Si dos dominios comparten IP, como pasa detrás de un CDN, la regla no los distingue.
 
-**DNS sobre HTTPS depende de tu lista.** Aquí no funciona porque su servidor no está permitido, no porque Cilium lo detecte. Si agregas uno a la lista, abres ese camino.
+**DNS sobre HTTPS depende de tu lista.** Con esta política queda fuera porque su servidor no está permitido, no porque Cilium lo detecte. Si agregas uno a la lista, abres ese camino.
 
 **Un pod privilegiado o con `hostNetwork` queda fuera de este modelo.** Eso se controla en otra capa, con políticas de admisión.
 
@@ -149,5 +154,5 @@ La red no vuelve seguro a un agente. Sí reduce mucho los lugares a los que pued
 ## Referencias
 
 - [Network Policies, documentación de Kubernetes](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
-- [Políticas basadas en DNS, documentación de Cilium](https://docs.cilium.io/en/stable/security/policy/language/#dns-based)
+- [Políticas basadas en DNS, documentación de Cilium](https://docs.cilium.io/en/stable/security/policy/layer3/#dns-based)
 - [Hubble, documentación de Cilium](https://docs.cilium.io/en/stable/observability/hubble/)

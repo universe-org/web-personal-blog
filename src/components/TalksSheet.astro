@@ -6,7 +6,6 @@ import { talksSorted } from "../data/talks";
 interface Props { lang: "en" | "es" }
 const { lang } = Astro.props;
 const k = ui[lang].talks;
-const invite = ui[lang].contact.reasons[2];
 ---
 <header class="page-head">
   <h1>{k.heading}</h1>
@@ -16,7 +15,7 @@ const invite = ui[lang].contact.reasons[2];
 <div class="layout">
   <ul class="talks">
     {talksSorted.map(t => (
-      <li data-country={t.country}>
+      <li id={t.slug} data-country={t.country}>
         <h2>{t.url ? <a href={t.url} rel="noopener">{t.title[lang]}</a> : t.title[lang]}</h2>
         <p>{t.event}, {t.location}</p>
         <div class="tags">{t.tags.map(tag => <span class="tag">{tag}</span>)}</div>
@@ -26,7 +25,7 @@ const invite = ui[lang].contact.reasons[2];
   <TalksMap lang={lang} />
 </div>
 
-<ClosingCta lang={lang} title={invite.title} text={invite.text} />
+<ClosingCta lang={lang} title={k.closingTitle} text={k.closingText} />
 
 <script>
   // The map and the list do not know each other: both mark their elements with

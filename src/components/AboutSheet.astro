@@ -1,0 +1,50 @@
+---
+import ClosingCta from "./ClosingCta.astro";
+import { siteConfig, ui } from "../data/site";
+import { certifications } from "../data/credentials";
+interface Props { lang: "en" | "es" }
+const { lang } = Astro.props;
+const a = ui[lang].about;
+---
+<div class="intro">
+  <header>
+    <h1>{a.heading}</h1>
+    <p class="lede">{a.lede}</p>
+  </header>
+  <img src="/personal-photo.jpeg" alt={siteConfig.author} width="954" height="919" />
+  <div class="text">{a.text.map(p => <p>{p}</p>)}</div>
+</div>
+
+<section>
+  <h2>{a.certsTitle}</h2>
+  <p>{a.certsText}</p>
+  <dl>
+    {certifications.map(g => (
+      <div>
+        <dt>{g.vendor}</dt>
+        <dd>{g.items.join(", ")}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<ClosingCta lang={lang} title={a.cvTitle} text={a.cvText} />
+
+<style>
+  .intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); grid-template-rows: auto 1fr; gap: 2rem 4rem; align-items: start; }
+  .intro img { grid-column: 2; grid-row: 1 / span 2; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 68% 50%; border-radius: var(--radius); }
+  .text { display: grid; gap: 1.125rem; max-width: 62ch; }
+
+  section { margin-top: var(--gap); }
+  section > p { margin-top: 0.75rem; max-width: 62ch; }
+  dl { margin-top: 2rem; border-bottom: 1px solid var(--rule-2); }
+  dl div { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0.25rem 2rem; padding: 0.875rem 0; border-top: 1px solid var(--rule-2); }
+  dt { font-weight: 600; font-size: 0.9375rem; }
+  dd { color: var(--text-2); font-size: 0.9375rem; line-height: 1.5; }
+
+  @media (max-width: 700px) {
+    .intro { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .intro img { grid-column: 1; grid-row: auto; max-width: 16rem; }
+    dl div { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

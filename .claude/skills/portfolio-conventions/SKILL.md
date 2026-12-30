@@ -9,8 +9,21 @@ Sitio Astro estático, bilingüe EN/ES, en GitHub Pages. Sin framework UI, sin T
 dependencias que Astro. **Astro `^7.3.2`, requiere Node ≥ 22.12** (`engines` y el workflow de
 deploy van juntos: si cambias uno, cambia el otro).
 
-Objetivo de la página: conseguir clientes y trabajo remoto. Los artículos son el gancho y
-"Hablemos" es la acción principal.
+**La web muestra, no vende.** El trabajo a la vista (laboratorios, charlas, artículos, open source)
+es lo que convence. Consecuencias:
+
+- No hay lista de servicios, ni "te ayudo a…", ni "¿tienes un proyecto?", ni formas de contratar.
+- Cada trabajo se cuenta como un caso: qué problema había, qué se hizo, qué pasó y qué no resuelve,
+  con una pieza de evidencia real a la vista (un registro, una política, un formulario, un PR).
+- Los fallos también se cuentan.
+- "Hablemos" existe y es fácil de encontrar, pero invita a conversar sobre lo que se vio.
+
+**El protagonista es el blog, no David.** La marca es **DevOps Universe** (`siteConfig.name`): barra,
+pie, pestañas, RSS e imagen para redes. El inicio dice de qué trata el blog, sin "Soy David…" ni
+cargo. Quién lo escribe se cuenta solo en "Sobre mí" y "Hablemos".
+
+**No todo es Kubernetes.** Es un tema más, junto a seguridad, nube, plataformas, automatización,
+observabilidad y agentes de IA. No lo pongas en titulares generales.
 
 ## 1. Qué NO se publica
 
@@ -32,11 +45,13 @@ pueden divergir.
 
 | Ruta | Componente |
 |---|---|
-| `/{lang}/` | `HomeSheet` (con `EgressLab`, `PostList`, `ClosingCta`) |
+| `/{lang}/` | `HomeSheet` (con `Scene` "universe", `PostList`, `ClosingCta`) |
 | `/{lang}/blog/` | `NotesSheet` (con `PostList`) |
-| `/{lang}/blog/<slug>/` | `ArticleSheet` |
+| `/{lang}/blog/<slug>/` | `ArticleSheet` (con `EgressLab` si el artículo lleva `lab: egress`) |
 | `/{lang}/talks/` | `TalksSheet` (con `TalksMap`) |
-| `/{lang}/portfolio/` | `WorkSheet` |
+| `/{lang}/portfolio/` | `WorkSheet` (con `Scene` "layers", `CaseEvidence`, `ProjectMeta`) |
+| `/{lang}/about/` | `AboutSheet` ("Sobre mí", con las certificaciones) |
+| `/{lang}/topics/<id>/` | `TopicSheet` (con `Scene` "planet", `PostList`) |
 | `/{lang}/contact/` | `ContactSheet` ("Hablemos") |
 | `/{lang}/rss.xml`, `/sitemap.xml` | `src/data/feeds.ts` |
 
@@ -45,6 +60,9 @@ pueden divergir.
 - Toda ruta lleva prefijo de idioma y termina en `/`: el cambio de idioma y el `hreflang`
   reemplazan `/{lang}/` en el pathname.
 - Las URLs retiradas se redirigen en `astro.config.mjs` (`redirects`), no se dejan en 404.
+- El menú no lleva "Inicio": para eso está el logo. "Artículos", el RSS del pie y `/blog/` en el
+  sitemap aparecen solos cuando hay un artículo publicado. En `npm run dev` los borradores cuentan.
+- Cada proyecto tiene como ancla su `slug` (`/portfolio/#<slug>`) y cada charla el suyo.
 - `EgressLab` funciona sin JavaScript (radios + `:has()`). Mantenlo así.
 - El mapa y la lista de charlas se enlazan por `data-country="<ISO alpha-2>"`; el script está en
   `TalksSheet`.
@@ -66,8 +84,12 @@ eso siempre gana. Consecuencias:
 ## 4. Diseño "Prisma"
 
 Oscuro por defecto, con tema claro disponible. El degradado magenta → turquesa es el
-protagonista y por eso se **raciona**: una palabra del título, el botón principal, la insignia
-"DA" y la opción activa del laboratorio. No lo uses de adorno en tarjetas, bordes o títulos.
+protagonista y por eso se **raciona**: la insignia del planeta, el botón principal de cada bloque y la
+opción activa del laboratorio. Las escenas animadas son la excepción: usan
+los colores del degradado en planetas y capas. Los títulos van en un solo color y el "Hablemos" de la barra lleva
+borde simple. No lo uses de adorno en tarjetas, cierres, bordes o títulos.
+
+Sin puntos medios ("A · B") en los textos visibles ni en los títulos de pestaña.
 
 ```
 --bg --bg-2 --bg-3          fondo / tarjeta / realce
@@ -76,19 +98,31 @@ protagonista y por eso se **raciona**: una palabra del título, el botón princi
 --accent --accent-soft      turquesa: links, activo, "permitido"
 --bad --bad-soft            magenta: "bloqueado"
 --accent-ink                texto sobre el degradado (casi negro, en los dos temas)
---prism / --prism-text      degradado de relleno / de texto (más oscuro en claro)
+--prism                     degradado de relleno
 --halo-1 --halo-2           halo del fondo
 --radius 20px  --gap        esquinas de tarjeta / separación entre secciones
 ```
 
 Todo token de color existe en `:root` (claro) **y** en `html.dark`.
 
+- La portada es el universo de temas, no los laboratorios: el inicio solo enlaza charlas, proyectos y artículos en
+  filas. La evidencia de cada caso vive en Proyectos y en los artículos.
+- `Scene.astro` es el marco de las escenas (canvas 2D, sin librerías). `src/scripts/scene.ts` pone
+  tamaño, paleta por tema y pausa; `universe.ts`, `planet.ts` y `layers.ts` dibujan. Se detienen fuera de
+  pantalla, con el botón y con `prefers-reduced-motion`: mantén las tres.
+- Cada planeta es un enlace real (`<a>`) que `universe.ts` mueve sobre su dibujo: funciona con mouse,
+  teclado, toque y sin JavaScript. Al apuntarlo, el universo se detiene.
+- Un tema nuevo necesita su entrada en `topics.ts` (nombre, frase y certificaciones), su planeta en
+  `planets.ts` y su id en `content.config.ts`. No agregues un tema sin contenido que mostrar.
+- En la página de un tema, cada luna es un artículo, proyecto o charla de esa página.
+- Usa `clear()` para que nada quede detrás del texto: una estrella entre dos palabras parece un punto.
+- Una sección a todo el ancho usa `100cqw` (el `body` es el contenedor), nunca `100vw`.
 - El halo es un `background` del `body`. No lo pases a un elemento posicionado: así generó 260 px
   de scroll horizontal.
 - Tipografía: **Sora** para todo; **JetBrains Mono** solo para código. Un único `<link>` a
   Google Fonts. No uses mono, mayúsculas ni tracking amplio para etiquetas. Space Grotesk se
   descartó por genérica.
-- Primitivos: `.page-head`, `.lede`, `.prism`, `.card`, `.tags`/`.tag`, `.btn-row`, `.btn`,
+- Primitivos: `.page-head`, `.lede`, `.card`, `.tags`/`.tag`, `.row-head`, `.btn-row`, `.btn`,
   `.btn-primary`, `.btn-small`.
 
 ## 5. Datos y traducción
@@ -96,11 +130,19 @@ Todo token de color existe en `:root` (claro) **y** en `html.dark`.
 **Cero strings visibles en `.astro`.** Los textos de interfaz van en `ui[lang]` (`site.ts`), con
 `en` y `es` simétricos. Nombres propios, tags, eventos y certificaciones no se traducen.
 
+**Las indicaciones de David no son texto del sitio.** Dicen qué debe lograr una sección, no cómo
+escribirla: redacta para quien visita la página y no copies ni parafrasees el pedido.
+
 - `site.ts`: `siteConfig` y `ui`.
-- `credentials.ts`: certificaciones. El total del home se calcula de la lista.
-- `projects.ts`: `kind` es `lab | demo | oss`. Sin `links`, muestra el aviso de repo privado.
+- `credentials.ts`: certificaciones, visibles en "Sobre mí". No publiques totales ni años de
+  experiencia.
+- `projects.ts`: cada proyecto es un caso (`sections`). El inicio solo muestra título y
+  tipo. `talk` y `post` lo enlazan con su
+  charla y su artículo (este, solo si está publicado). Sin `links`, dice que el repo es privado.
+- `evidence.ts`: la evidencia de cada proyecto, por `slug`, copiada de la fuente real.
 - `talks.ts`: la página muestra **solo título, evento, lugar y tags**. No agregues descripciones.
   `date` solo ordena la lista y no se muestra.
+- `topics.ts`: los siete temas. Artículos, proyectos y charlas declaran los suyos en `topics`.
 - `egressLab.ts`: veredictos reales del laboratorio.
 - `worldMap.ts`: **generado**, no lo edites. Se regenera con `scripts/generate-world-map.mjs`; sus
   dependencias se instalan con `npm i --no-save world-atlas topojson-client d3-geo i18n-iso-countries`.

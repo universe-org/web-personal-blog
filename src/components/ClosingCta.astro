@@ -15,8 +15,8 @@ const { lang, title, text } = Astro.props;
   .closing {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.75rem 3rem;
     margin-top: var(--gap); padding: clamp(1.75rem, 4vw, 3rem);
-    border-radius: 28px; border: 1px solid var(--rule);
-    background: linear-gradient(115deg, var(--bad-soft), var(--accent-soft));
+    border-radius: var(--radius); border: 1px solid var(--rule-2);
+    background: var(--bg-2);
   }
   .closing div { flex: 1 1 22rem; }
   p { margin-top: 0.75rem; max-width: 56ch; }

@@ -1,5 +1,6 @@
 ---
 import { render } from "astro:content";
+import EgressLab from "./EgressLab.astro";
 import ClosingCta from "./ClosingCta.astro";
 import { ui } from "../data/site";
 import { formatDate, readingMinutes, type Post } from "../data/posts";
@@ -26,6 +27,16 @@ const facts = [
     </dl>
   </header>
 
+  {post.data.lab === "egress" && (
+    <section class="lab-row">
+      <div>
+        <h2>{ui[lang].lab.title}</h2>
+        <p>{ui[lang].lab.text}</p>
+      </div>
+      <EgressLab lang={lang} />
+    </section>
+  )}
+
   <div class="body">
     <nav class="toc" aria-labelledby="toc-title">
       <p id="toc-title">{b.toc}</p>
@@ -38,7 +49,7 @@ const facts = [
   </div>
 </article>
 
-<ClosingCta lang={lang} title={b.ctaTitle} text={ui[lang].home.closingText} />
+<ClosingCta lang={lang} title={b.ctaTitle} text={b.ctaText} />
 
 <style>
   header { max-width: 52rem; }
@@ -47,6 +58,10 @@ const facts = [
   .facts { display: grid; grid-template-columns: repeat(3, auto) minmax(0, 1fr); gap: 1rem 2.5rem; margin-top: 2.25rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
   dt { font-size: 0.8125rem; color: var(--text-3); }
   dd { margin-top: 0.25rem; font-size: 0.9375rem; line-height: 1.5; }
+
+  .lab-row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 1.5rem 3.5rem; align-items: center; margin-top: 3.5rem; }
+  .lab-row h2 { font-size: 1.625rem; }
+  .lab-row p { margin-top: 0.75rem; max-width: 44ch; }
 
   .body { display: grid; grid-template-columns: minmax(0, 44rem) minmax(0, 15rem); justify-content: space-between; gap: 3rem; margin-top: 3.5rem; }
   .toc { grid-column: 2; grid-row: 1; position: sticky; top: 6rem; align-self: start; font-size: 0.875rem; }
@@ -80,6 +95,7 @@ const facts = [
   .prose .tags { margin-top: 3rem; }
 
   @media (max-width: 980px) {
+    .lab-row { grid-template-columns: minmax(0, 1fr); }
     .body { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
     .toc, .prose { grid-column: 1; grid-row: auto; }
     .toc { position: static; padding: 1.25rem; border-radius: 14px; background: var(--bg-2); border: 1px solid var(--rule-2); }
