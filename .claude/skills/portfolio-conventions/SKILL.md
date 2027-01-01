@@ -110,10 +110,14 @@ Todo token de color existe en `:root` (claro) **y** en `html.dark`.
 - `Scene.astro` es el marco de las escenas (canvas 2D, sin librerías). `src/scripts/scene.ts` pone
   tamaño, paleta por tema y pausa; `universe.ts`, `topic.ts` y `layers.ts` dibujan. Se detienen fuera de
   pantalla, con el botón y con `prefers-reduced-motion`: mantén las tres.
+- **En el universo nada se cruza**: todos los planetas giran a la misma velocidad, así su separación no
+  cambia, y sus lugares en `planets.ts` se buscaron para que en una vuelta completa ningún planeta ni
+  nombre toque a otro, al sol o al texto. Si cambias un lugar, un nombre o un tamaño, mide una vuelta
+  entera en varios anchos, en ES y EN.
 - Cada planeta es un enlace real (`<a>`) que `universe.ts` mueve sobre su dibujo: funciona con mouse,
   teclado, toque y sin JavaScript. Al apuntarlo, el universo se detiene.
 - Un tema nuevo necesita su entrada en `topics.ts` (nombre, frase y certificaciones), su planeta en
-  `planets.ts`, su figura en `scripts/figures/<id>.ts` y su id en `content.config.ts`. No agregues un tema sin contenido que mostrar.
+  `planets.ts`, su ícono en `TopicIcon.astro`, su figura en `scripts/figures/<id>.ts` y su id en `content.config.ts`. No agregues un tema sin contenido que mostrar.
 - Los planetas viven solo en el inicio. La página de un tema muestra una **figura propia de ese tema**
   (escudo, nube, plantilla, engranajes, paneles, robot, barco). Cada figura se carga solo en su página, cabe
   en unas 11 unidades y se dibuja con las piezas de `iso.ts`, que también usan las capas de Proyectos.

@@ -8,6 +8,8 @@ export interface View {
   /** Pointer position, -0.5 to 0.5. */
   mx: number;
   pal: Palette; labels: string[];
+  /** Where the header's text ends, from the left. */
+  free: number;
   /** The pause button, to keep the drawing away from it. */
   pause: DOMRect;
   /** Not animating: each call draws the final state. */
@@ -41,20 +43,23 @@ export function stage(name: string, paint: (v: View) => void) {
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const labels: string[] = JSON.parse(root.dataset.labels ?? "[]");
   let W = 0, H = 0, t = 20, last = 0, frame = 0, visible = false, paused = calm.matches, mx = 0, aim = 0;
-  let text: DOMRect[] = [], rate = 1, held = false, pause = new DOMRect();
+  let text: DOMRect[] = [], free = 0, rate = 1, held = false, pause = new DOMRect();
 
   const clear = (x: number, y: number) => Math.min(1, ...text.map(r =>
     Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)) / 36));
   const draw = () => {
     ctx.clearRect(0, 0, W, H); ctx.lineJoin = ctx.lineCap = "round";
-    paint({ ctx, W, H, t, mx, labels, pause, still: paused || !visible, clear, pal: document.documentElement.classList.contains("dark") ? DARK : LIGHT });
+    paint({ ctx, W, H, t, mx, labels, pause, free, still: paused || !visible, clear, pal: document.documentElement.classList.contains("dark") ? DARK : LIGHT });
   };
   const resize = () => {
     const box = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
     W = box.width; H = box.height;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const area = (e: Element) => { const r = e.getBoundingClientRect(); return new DOMRect(r.x - box.x, r.y - box.y, r.width, r.height); };
-    text = [...root.parentElement!.querySelectorAll("h1, .lede, .btn")].map(area); pause = area(button);
+    const area = (e: Element | Range) => { const r = e.getBoundingClientRect(); return new DOMRect(r.x - box.x, r.y - box.y, r.width, r.height); };
+    const words = (e: Element) => { const r = document.createRange(); r.selectNodeContents(e); return area(r); }; // the box of a block can be wider
+    const all = (q: string) => [...root.parentElement!.querySelectorAll(q)];
+    text = [...all("h1, .lede").map(words), ...all(".btn").map(area)]; free = Math.max(0, ...text.map(r => r.right));
+    pause = area(button); text.push(pause, ...all(".hint").map(area));
     draw();
   };
   const tick = (now: number) => {

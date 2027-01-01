@@ -3,15 +3,19 @@ import type { TopicId } from "../data/topics";
 import { css, mix, seeded, TAU, type RGB, type View } from "./scene";
 
 type Skin = "dots" | "bands" | "grid" | "waves" | "net";
-// r orbit, s size, k colour along the gradient, a start angle, v speed.
-export const PLANETS: Record<TopicId, { r: number; s: number; k: number; a: number; v: number; skin: Skin; ring?: boolean }> = {
-  security: { r: 0.58, s: 0.062, k: 0, a: 3.5, v: 0.145, skin: "dots", ring: true },
-  cloud: { r: 0.76, s: 0.078, k: 1, a: 5.4, v: 0.105, skin: "bands" },
-  platforms: { r: 0.95, s: 0.068, k: 0.45, a: 0.5, v: 0.078, skin: "bands" },
-  automation: { r: 0.4, s: 0.04, k: 0.05, a: 0.4, v: 0.2, skin: "dots" },
-  observability: { r: 0.95, s: 0.046, k: 0.85, a: 4.3, v: 0.078, skin: "waves" },
-  "ai-agents": { r: 1.14, s: 0.056, k: 0.22, a: 2, v: 0.058, skin: "net", ring: true },
-  kubernetes: { r: 0.76, s: 0.042, k: 0.72, a: 2.35, v: 0.105, skin: "grid" },
+/** Orbit (radius) and starting angle. */
+type Place = [r: number, a: number];
+// s size, k colour along the gradient. Everything orbits at the same speed, so the
+// gaps never change: these places were searched so that, in a whole turn, no planet
+// or name touches another one or the star. Changing one means checking them again.
+export const PLANETS: Record<TopicId, { s: number; k: number; skin: Skin; ring?: boolean; wide: Place; small: Place }> = {
+  security: { s: 0.066, k: 0, skin: "dots", ring: true, wide: [0.6, 0], small: [0.62, 0] },
+  cloud: { s: 0.078, k: 1, skin: "bands", wide: [0.6, 3.54], small: [0.62, 3.28] },
+  platforms: { s: 0.07, k: 0.45, skin: "bands", wide: [1, 5.38], small: [1.08, 2.56] },
+  automation: { s: 0.052, k: 0.05, skin: "dots", wide: [1, 4.25], small: [1.08, 4.2] },
+  observability: { s: 0.056, k: 0.85, skin: "waves", wide: [0.8, 1], small: [0.84, 1.64] },
+  "ai-agents": { s: 0.06, k: 0.22, skin: "net", ring: true, wide: [0.8, 2.24], small: [0.84, 5.18] },
+  kubernetes: { s: 0.056, k: 0.72, skin: "grid", wide: [1, 2.97], small: [1.08, 0.75] },
 };
 
 const WHITE: RGB = [255, 255, 255];

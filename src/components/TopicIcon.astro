@@ -1,0 +1,15 @@
+---
+// Small line icon for a topic, matching the figure on its page.
+import type { TopicId } from "../data/topics";
+interface Props { topic: TopicId }
+const ICONS: Record<TopicId, string> = {
+  security: "M12 3l7.5 2.5v6c0 4.6-3.2 7.9-7.5 9.5-4.3-1.6-7.5-4.9-7.5-9.5v-6zM9 12l2.2 2.2L15.2 10",
+  cloud: "M7 18.5a4.3 4.3 0 0 1-.5-8.57 5.7 5.7 0 0 1 11-.9A4.8 4.8 0 0 1 17 18.5z",
+  platforms: "M4 4h7v7H4zM15 4h5v7h-5zM4 15h16v5H4z",
+  automation: "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",
+  observability: "M3 12.5h4l3-8 4.5 15 3-7H21",
+  "ai-agents": "M5 8.5h14v10.5H5zM12 8.5V4.5M9.5 12.5v2.5M14.5 12.5v2.5M2.5 12.5v3M21.5 12.5v3",
+  kubernetes: "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 2.5v19M3.8 7.3l16.4 9.4M3.8 16.7l16.4-9.4",
+};
+---
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICONS[Astro.props.topic]} /></svg>
