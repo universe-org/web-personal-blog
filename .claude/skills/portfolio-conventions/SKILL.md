@@ -135,7 +135,7 @@ Todo token de color existe en `:root` (claro) **y** en `html.dark`.
 - Un tema nuevo necesita su entrada en `topics.ts` (nombre, frase y certificaciones), su planeta en
   `planets.ts`, su ícono en `TopicIcon.astro`, su figura en `scripts/figures/<id>.ts` y su id en `content.config.ts`. No agregues un tema sin contenido que mostrar.
 - Los planetas viven solo en el inicio. La página de un tema muestra una **figura propia de ese tema**
-  (escudo, nube, plantilla, engranajes, paneles, robot, barco). Cada figura se carga solo en su página, cabe
+  (muralla en capas, nube, plantilla, engranajes, panel, robot, velero). Cada figura se carga solo en su página, cabe
   en unas 11 unidades y se dibuja con `iso.ts` (bloques, cilindros, bases) y `flow.ts` (líneas, luz, sólidos); `sea.ts` es el
   mar de Kubernetes. Cada figura mezcla formas rectas y curvas: ni todo bloques ni todo ondas.
 - Usa `clear()` para que nada quede detrás del texto: una estrella entre dos palabras parece un punto.
