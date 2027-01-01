@@ -1,46 +1,37 @@
-// Gears that turn each other. One moves and the rest follow.
+// A loop that never stops: from the change to production and back. Each ring is a check,
+// and it lights up when something goes through.
 import type { Figure } from "../topic";
-import { css, mix, TAU, type Point, type RGB } from "../scene";
-import { WHITE, faces, iso, plate, poly, dot, type Project } from "../iso";
+import { css, mix, prism, TAU } from "../scene";
+import { WHITE, camera, comet, fill, glow, sample, stroke, type V3 } from "../flow";
 
-const M = 0.158; // tooth size: radius per tooth, equal for all so they mesh
-const SET = [ // from: which gear drives it, dir: where it sits around that gear
-  { n: 18, z: 0, tone: 0 }, { n: 11, from: 0, dir: -0.95, tone: 0.55 }, { n: 9, from: 0, dir: 0.72, tone: 1 }, { n: 12, from: 0, dir: 2.62, tone: 0.3 },
-];
+const SIZE = 4.75, LANES = 11, N = 180, RUNNERS = 4, GATES = [0.06, 0.19, 0.31, 0.44, 0.56, 0.69, 0.81, 0.94], T = 11;
+const loop = (k: number): V3 => { const a = k * TAU, d = 1 + Math.sin(a) ** 2; return [(SIZE * Math.cos(a)) / d, (SIZE * 1.35 * Math.sin(a) * Math.cos(a)) / d, 0.95 * Math.sin(a)]; };
+const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+/** The two directions across the loop at k. */
+const axes = (k: number): [V3, V3] => { const p = loop(k - 0.002), q = loop(k + 0.002), d = unit([q[0] - p[0], q[1] - p[1], q[2] - p[2]]), n = unit(cross(d, [0, 0, 1])); return [n, cross(n, d)]; };
+const AXES = sample(N, axes);
 
-const draw: Figure = (v, { x, y, u: unit }) => {
-  const { t, mx, pal } = v, u = unit * 0.74, P = iso(x + mx * 20, y + u * 0.75, u);
-  plate(v, P, 4.5, 4.5, -0.3, pal.violet);
-  const at: { x: number; y: number; a: number; n: number; c: RGB }[] = [];
-  SET.forEach(g => {
-    const c = g.tone < 0.5 ? mix(pal.pink, pal.violet, g.tone * 2) : mix(pal.violet, pal.teal, g.tone * 2 - 1);
-    if (g.from === undefined) { at.push({ x: -0.2, y: -0.2, a: t * 0.45, n: g.n, c }); return; }
-    const p = at[g.from], d = (p.n + g.n) * M;
-    // Turned so that a tooth of one meets a gap of the other.
-    at.push({ x: p.x + Math.cos(g.dir) * d, y: p.y + Math.sin(g.dir) * d, n: g.n, c, a: g.dir + Math.PI - (Math.PI - p.n * (g.dir - p.a)) / g.n });
-  });
-  at.sort((a, b) => a.x + a.y - b.x - b.y).forEach(g => gear(v, P, g));
-
-  function gear(v: Parameters<Figure>[0], P: Project, { x, y, a, n, c }: (typeof at)[number]) {
-    const R = n * M, H = 0.85, f = faces(v, c), pts: [number, number][] = [];
-    for (let i = 0; i < n; i++) for (const [o, r] of [[-0.29, -0.15], [-0.15, 0.15], [0.15, 0.15], [0.29, -0.15]]) {
-      const w = a + ((i + o) / n) * TAU; pts.push([x + Math.cos(w) * (R + r), y + Math.sin(w) * (R + r)]);
-    }
-    const wall = (ring: [number, number][], z: number, h: number, inner: boolean) => ring.map((p, i) => [p, ring[(i + 1) % ring.length]])
-      .filter(([p, q]) => { const nx = q[1] - p[1], ny = p[0] - q[0]; return nx + ny > 0 !== inner; })
-      .sort(([p, q], [r, s]) => p[0] + p[1] + q[0] + q[1] - r[0] - r[1] - s[0] - s[1])
-      .forEach(([p, q]) => { // shade by how much the side faces right
-        const nx = q[1] - p[1], ny = p[0] - q[0], l = Math.hypot(nx, ny) || 1, k = inner ? 0.75 : 0.3 + 0.35 * Math.max(0, (nx - ny) / l);
-        const col = css(mix(c, pal.shade, k * (pal.dark ? 1 : 0.6))); poly(v, [P(...p, z), P(...q, z), P(...q, z + h), P(...p, z + h)], col, col, 0.6);
-      });
-    const circle = (r: number, m = 40): [number, number][] => Array.from({ length: m }, (_, i) => [x + Math.cos((i / m) * TAU) * r, y + Math.sin((i / m) * TAU) * r]);
-    const face = (ring: [number, number][], z: number, fill: string, stroke?: string, w = 1) => poly(v, ring.map((p): Point => P(...p, z)), fill, stroke, w);
-    wall(pts, 0, H, false); face(pts, H, f.top, css(mix(c, WHITE, 0.45), 0.9), 1);
-    face(circle(R * 0.74), H, css(mix(c, pal.shade, 0.22)), css(mix(c, WHITE, 0.3), 0.5)); // recess
-    const holes = n > 10 ? 6 : 4;
-    for (let i = 0; i < holes; i++) { const w = a + (i / holes) * TAU; face(circle(R * 0.13, 16).map(([p, q]) => [p + Math.cos(w) * R * 0.52, q + Math.sin(w) * R * 0.52]), H, css(mix(c, pal.shade, 0.72))); }
-    wall(circle(R * 0.27, 28), H, 0.3, false); face(circle(R * 0.27, 28), H + 0.3, f.top, css(mix(c, WHITE, 0.45), 0.8)); // hub
-    dot(v, P(x + Math.cos(a) * R * 0.14, y + Math.sin(a) * R * 0.14, H + 0.3), u * 0.09, css(WHITE));
+const draw: Figure = (v, { x, y, u, c }) => {
+  const { t, mx, pal } = v, P = camera(x, y, u, 0.3 * Math.sin(t * 0.35) + mx * 0.5, -0.24 + 0.08 * Math.sin(t * 0.5));
+  const lane = (i: number, j: number) => { // j from -1 to 1 across the band, which twists as it goes
+    const k = i / N, o = loop(k), [n, m] = AXES[i], w = k * TAU * 2 + 0.5, s = j * 0.72; return P([0, 1, 2].map(q => o[q] + (n[q] * Math.cos(w) + m[q] * Math.sin(w)) * s) as V3);
+  };
+  const bands = sample(LANES - 1, k => sample(N, (_, i) => lane(i, k * 2 - 1))), run = sample(RUNNERS - 1, (_, i) => (t / T + i / RUNNERS) % 1);
+  const gate = (g: number, front: boolean) => {
+    const near = Math.max(...run.map(r => { const d = (((r - g) % 1) + 1) % 1; return d < 0.07 ? 1 - d / 0.07 : d > 0.985 ? (d - 0.985) / 0.015 : 0; }));
+    const o = loop(g), [n, m] = axes(g), r = 1.02 + near * 0.16, pts = sample(40, k => P([0, 1, 2].map(q => o[q] + (n[q] * Math.cos(k * TAU) + m[q] * Math.sin(k * TAU)) * r) as V3)), mid = P(o)[2];
+    for (let i = 0; i < 40; i += 2) if (pts[i][2] > mid === front) stroke(v, pts.slice(i, i + 3), css(mix(mix(pal.ink, c, 0.25), pal.teal, near), 0.5 + near * 0.5), 1.8 + near * 1.8);
+    if (front && near > 0) glow(v, P(o), u * 1.7, pal.teal, near * 0.35);
+  };
+  // The half that passes behind at the crossing goes first.
+  for (const front of [false, true]) {
+    const from = front ? 0 : N / 2, to = front ? N / 2 : N, gates = GATES.filter(g => g < 0.5 === front);
+    gates.forEach(g => gate(g, false));
+    for (let i = from; i < to; i += 3) fill(v, [bands[0][i], bands[0][i + 3], bands[LANES - 1][i + 3], bands[LANES - 1][i]], css(mix(prism(pal, 0.5 - 0.5 * Math.cos((i / N) * TAU)), pal.paper, pal.dark ? 0.84 : 0.86), 0.96));
+    bands.forEach((b, j) => { for (let i = from; i < to; i += 3) stroke(v, b.slice(i, i + 4), css(mix(prism(pal, 0.5 - 0.5 * Math.cos((i / N) * TAU)), WHITE, pal.dark ? 0.12 : 0), j % (LANES - 1) ? 0.62 : 1), j % (LANES - 1) ? 1.2 : 2.2); });
+    run.filter(r => r < 0.5 === front).forEach(r => comet(v, k => P(loop(r - 0.09 + k * 0.09)), 1, 0.99, u * 0.17, pal.dark ? WHITE : mix(pal.violet, pal.shade, 0.35), 1));
+    gates.forEach(g => gate(g, true));
   }
 };
 export default draw;
