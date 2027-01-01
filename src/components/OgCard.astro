@@ -22,7 +22,7 @@ const { lang, post } = Astro.props;
     <h1 class:list={{ long: post.data.title.length > 48 }}>{post.data.title}</h1>
     <p>{post.data.topics.slice(0, 3).map(id => topics[id].name[lang]).join(", ")}</p>
   </div>
-  {post.data.lab && <div class="art"><TileArt name={post.data.lab} /></div>}
+  {post.data.art && <div class="art"><TileArt name={post.data.art} /></div>}
 </body>
 </html>
 

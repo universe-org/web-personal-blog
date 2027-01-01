@@ -17,6 +17,8 @@ const posts = defineCollection({
     validated: z.string().optional(),
     /** Interactive figure shown above the article body. */
     lab: z.enum(["egress"]).optional(),
+    /** Its drawing in TileArt.astro, for the home page and the social image. */
+    art: z.enum(["egress", "capacity"]).optional(),
     /** Drafts render in `npm run dev` only, never in a production build. */
     draft: z.boolean().default(false),
   }),

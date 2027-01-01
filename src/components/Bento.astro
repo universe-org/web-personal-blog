@@ -32,7 +32,7 @@ const near = shapes.filter(c => !visited.includes(c) && c.box[0] < x2 && c.box[2
         <p class="about">{latest.data.excerpt}</p>
         <p class="meta">{formatDate(latest.data.date, lang)}, {readingMinutes(latest)} {ui[lang].blog.minRead}</p>
       </div>
-      {latest.data.lab && <div class="art"><TileArt name={latest.data.lab} /></div>}
+      {latest.data.art && <div class="art"><TileArt name={latest.data.art} /></div>}
     </article>
   )}
   {[...labs].reverse().slice(0, 2).map(p => (

@@ -7,6 +7,7 @@ tags: ["Kubernetes", "Cilium", "Hubble", "Network security"]
 level: "Intermediate"
 validated: "kind, Kubernetes 1.35.5, and Cilium 1.20.1, in September 2026"
 lab: egress
+art: egress
 ---
 
 ## The problem

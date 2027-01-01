@@ -177,6 +177,7 @@ frontmatter lo valida `src/content.config.ts`.
 
 - `draft: true` lo muestra solo en `npm run dev`. Aun así, lo que subes a este repo es público.
 - Escribe siempre los dos idiomas con el mismo `<slug>`.
+- `art` es su dibujo de `TileArt.astro`, para la portada y la imagen de redes; `lab` es la figura interactiva del artículo.
 - `validated` dice dónde y con qué versiones se probó. Si el artículo explica un tema y no probó nada, se omite.
 - Estructura si cuenta una prueba: el problema, lo que se probó con su evidencia, lo que **no** resuelve y qué hacer.
   Si enseña un tema: qué es, para qué sirve, un ejemplo y cuándo no usarlo, con sus fuentes.

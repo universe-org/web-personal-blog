@@ -16,7 +16,22 @@ const OPEN = -36, calls = Array.from({ length: 19 }, (_, i) => OPEN + ((i + 1) *
 const places = calls.map((a, i) => at(200, 200, 150 + ((i * 37) % 44), a + ((i * 13) % 7) - 3));
 // Three rules, one at a time: nothing gets out, then one thing, then two.
 const rings = [[], [-60], [-60, 40]].map((gaps, i) => ({ x: 34 + i * 92, y: 132 - i * 45, gaps }));
+// Two regions seen from above: the request finds the first one full and lands in the other.
+const slots = (x: number, y: number) => Array.from({ length: 16 }, (_, i) => ({ x: x + (i % 4) * 33, y: y + Math.floor(i / 4) * 33, i }));
+const FREE = [6, 9, 11, 14];
 ---
+{name === "capacity" && (
+  <svg viewBox="0 0 400 400" aria-hidden="true">
+    <rect class="sheet" x="12" y="196" width="148" height="148" rx="14" />
+    <rect class="sheet" x="208" y="196" width="148" height="148" rx="14" />
+    {slots(24, 208).map(s => <rect class="taken" x={s.x} y={s.y} width="25" height="25" rx="5" />)}
+    {slots(220, 208).map(s => s.i === 1 ? <rect class="on" x={s.x} y={s.y} width="25" height="25" rx="5" /> : <rect class={FREE.includes(s.i) ? "limit thin" : "taken"} x={s.x} y={s.y} width="25" height="25" rx="5" />)}
+    <path class="call" d="M86 68V172" />
+    <circle class="stop" cx="86" cy="182" r="6" />
+    <path class="go" d="M98 56C174 30 265 70 265.5 200" />
+    <circle class="core" cx="86" cy="56" r="12" />
+  </svg>
+)}
 {name === "egress" && (
   <svg viewBox="0 0 400 400" aria-hidden="true">
     {places.map(([x, y]) => <circle class="far" cx={x} cy={y} r="3" />)}
@@ -59,6 +74,8 @@ const rings = [[], [-60], [-60, 40]].map((gaps, i) => ({ x: 34 + i * 92, y: 132 
   .call { stroke: var(--rule); stroke-width: 1.5; }
   .limit { stroke: var(--text-3); stroke-width: 2.5; }
   .stop { fill: var(--bad); }
+  .taken { fill: var(--rule); }
+  .thin { stroke-width: 1.5; }
   .go { stroke: var(--accent); stroke-width: 2.5; }
   .on { fill: var(--accent); }
   .core { fill: var(--text); }
