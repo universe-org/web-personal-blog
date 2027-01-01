@@ -18,7 +18,7 @@ const k = ui[lang].talks;
       <li id={t.slug} data-country={t.country}>
         <h2>{t.url ? <a href={t.url} rel="noopener">{t.title[lang]}</a> : t.title[lang]}</h2>
         <p>{t.event}, {t.location}</p>
-        <div class="tags">{t.tags.map(tag => <span class="tag">{tag}</span>)}</div>
+        <div class="tags" translate="no">{t.tags.map(tag => <span class="tag">{tag}</span>)}</div>
       </li>
     ))}
   </ul>

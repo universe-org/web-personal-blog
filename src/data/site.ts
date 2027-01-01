@@ -21,7 +21,7 @@ export const siteConfig = {
 
 export const ui = {
   en: {
-    nav: { home: "Home", work: "Projects", talks: "Talks", blog: "Articles", about: "About", contact: "Let's talk" },
+    nav: { home: "Home", work: "Projects", talks: "Talks", blog: "Articles", about: "About", contact: "Let’s talk" },
     common: {
       skip: "Skip to content",
       theme: "Toggle color theme",
@@ -33,7 +33,7 @@ export const ui = {
     },
     home: {
       headline: "A universe to explore.",
-      lede: "DevOps Universe is a blog about security, cloud, platforms, and automation: lab tests, talks, and projects, with what worked and what didn't.",
+      lede: "DevOps Universe is a blog about security, cloud, platforms, and automation: lab tests, talks, and projects, with what worked and what didn’t.",
       pickWorld: "Pick a world to enter.",
       ctaWork: "See the projects",
       ctaTalks: "See the talks",
@@ -66,16 +66,16 @@ export const ui = {
     },
     talks: {
       heading: "Talks",
-      lede: "What I've presented at conferences and community events.",
+      lede: "What I’ve presented at conferences and community events.",
       mapAria: "World map highlighting the countries where I have spoken",
       one: "talk",
       many: "talks",
       closingTitle: "Were you at one of these?",
-      closingText: "Tell me what you thought, or ask what you didn't get to ask.",
+      closingText: "Tell me what you thought, or ask what you didn’t get to ask.",
     },
     blog: {
       heading: "Articles",
-      lede: "What I test in my lab: how I did it, what happened, and what it didn't solve.",
+      lede: "What I test in my lab: how I did it, what happened, and what it didn’t solve.",
       empty: "No articles published yet.",
       minRead: "min read",
       published: "Published", reading: "Reading time", level: "Level", validated: "Validated",
@@ -86,27 +86,27 @@ export const ui = {
       ctaText: "Write to me. If you spotted a mistake, tell me that too.",
     },
     contact: {
-      heading: "Let's talk",
+      heading: "Let’s talk",
       lede: "Write to me directly. I answer from Lima, UTC−5.",
       reasons: [
-        { title: "Something you saw here, or a project", text: "Tell me what you're working on or what caught your eye.", action: "Write to me", subject: "I saw your site" },
+        { title: "Something you saw here, or a project", text: "Tell me what you’re working on or what caught your eye.", action: "Write to me", subject: "I saw your site" },
         { title: "A talk or workshop", text: "For a conference, a meetup, or your team. I speak in Spanish.", action: "Send an invitation", subject: "Invitation to speak" },
-        { title: "My résumé", text: "Tell me which role or project it's for and I'll email it to you.", action: "Request résumé", subject: "Résumé request" },
+        { title: "My résumé", text: "Tell me which role or project it’s for and I’ll email it to you.", action: "Request résumé", subject: "Résumé request" },
       ],
       otherTitle: "Elsewhere",
     },
     about: {
-      heading: "I'm David Aguirre",
-      lede: "DevSecOps and platform engineer. I live in Lima, Peru (UTC−5), my English is B2, and I'm available for remote work.",
+      heading: "I’m David Aguirre",
+      lede: "DevSecOps and platform engineer. I live in Lima, Peru (UTC−5), my English is B2, and I’m available for remote work.",
       text: [
         "I work with Kubernetes, cloud, and automation. What interests me most is what happens between a commit and production: who has access, what gets checked, and where each application can connect.",
         "I like to test things before I recommend them. At KCD Buenos Aires 2026 I ran a live Cilium lab that limits which sites a program can call. At KCD Lima 2026 I showed a developer portal I built with Backstage. I also spoke at GitHub Community Day Lima.",
         "In open source, I help translate the OpenTelemetry docs into Spanish.",
       ],
       certsTitle: "Certifications",
-      certsText: "I'm a Kubestronaut: I passed all five Kubernetes exams from the CNCF, the foundation behind the project.",
+      certsText: "I’m a Kubestronaut: I passed all five Kubernetes exams from the CNCF, the foundation behind the project.",
       cvTitle: "Need my résumé?",
-      cvText: "Tell me about the role or the project and I'll email it to you.",
+      cvText: "Tell me about the role or the project and I’ll email it to you.",
     },
   },
   es: {

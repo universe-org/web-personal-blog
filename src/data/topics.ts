@@ -39,7 +39,7 @@ export const topics: Record<TopicId, Topic> = {
   platforms: {
     name: { en: "Platforms", es: "Plataformas" },
     text: {
-      en: "Portals and templates, so each team doesn't start from scratch.",
+      en: "Portals and templates, so each team doesn’t start from scratch.",
       es: "Portales y plantillas para que cada equipo no empiece de cero.",
     },
     certs: [{ vendor: "Platform Engineering", items: ["Introduction to Platform Engineering"] }],

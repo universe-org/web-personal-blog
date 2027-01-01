@@ -1,8 +1,9 @@
 ---
 import { ui } from "../data/site";
 import { postSlug, readingMinutes, formatDate, type Post } from "../data/posts";
-interface Props { lang: "en" | "es"; posts: Post[] }
-const { lang, posts } = Astro.props;
+// The heading follows the page: h3 inside a section with its own h2, h2 right under the h1.
+interface Props { lang: "en" | "es"; posts: Post[]; heading?: "h2" | "h3" }
+const { lang, posts, heading: Heading = "h3" } = Astro.props;
 const b = ui[lang].blog;
 ---
 <ul class="posts">
@@ -12,7 +13,7 @@ const b = ui[lang].blog;
         <p class="meta">
           {p.data.draft ? b.draft : formatDate(p.data.date, lang)}, <span>{readingMinutes(p)} {b.minRead}</span>
         </p>
-        <h3>{p.data.title}</h3>
+        <Heading class="title">{p.data.title}</Heading>
         <p>{p.data.excerpt}</p>
       </a>
     </li>
@@ -27,8 +28,8 @@ const b = ui[lang].blog;
   }
   .meta { grid-row: span 2; font-size: 0.875rem; color: var(--text-3); padding-top: 0.25rem; }
   .meta span { white-space: nowrap; }
-  h3 { font-size: 1.3125rem; transition: color var(--ease); }
-  h3 + p { margin-top: 0.5rem; max-width: 62ch; }
-  a:hover h3 { color: var(--accent); }
+  .title { font-size: 1.3125rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.35; transition: color var(--ease); }
+  .title + p { margin-top: 0.5rem; max-width: 62ch; }
+  a:hover .title { color: var(--accent); }
   @media (max-width: 700px) { a { grid-template-columns: minmax(0, 1fr); } .meta { grid-row: auto; margin-bottom: 0.5rem; } }
 </style>

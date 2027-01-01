@@ -11,7 +11,7 @@ const a = ui[lang].about;
     <h1>{a.heading}</h1>
     <p class="lede">{a.lede}</p>
   </header>
-  <img src="/personal-photo.jpeg" alt={siteConfig.author} width="954" height="919" />
+  <img src="/personal-photo.jpeg" alt={siteConfig.author} width="954" height="919" fetchpriority="high" />
   <div class="text">{a.text.map(p => <p>{p}</p>)}</div>
 </div>
 

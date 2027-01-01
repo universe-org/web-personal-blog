@@ -25,7 +25,7 @@ const t = ui[lang].lab;
       <tbody>
         {s.rows.map(r => (
           <tr>
-            <th scope="row"><code>{r.target}</code></th>
+            <th scope="row"><code translate="no">{r.target}</code></th>
             <td><span class={`verdict is-${r.verdict}`}>{t.verdicts[r.verdict]}{r.source === "test" && " *"}</span></td>
           </tr>
         ))}

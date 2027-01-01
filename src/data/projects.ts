@@ -51,14 +51,14 @@ export const projects: Project[] = [
       {
         heading: { en: "Only the listed site answered", es: "Solo respondió el sitio de la lista" },
         text: {
-          en: "With DNS open, both sites were still blocked. Once httpbin.org was on the list it answered, and wttr.in stayed blocked. Hubble, Cilium's traffic log, recorded the drops.",
+          en: "With DNS open, both sites were still blocked. Once httpbin.org was on the list it answered, and wttr.in stayed blocked. Hubble, Cilium’s traffic log, recorded the drops.",
           es: "Con el DNS abierto, los dos sitios seguían bloqueados. Cuando httpbin.org entró en la lista, respondió, y wttr.in siguió bloqueado. Los bloqueos quedaron en Hubble, el registro de tráfico de Cilium.",
         },
       },
       {
-        heading: { en: "What it doesn't solve", es: "Lo que no resuelve" },
+        heading: { en: "What it doesn’t solve", es: "Lo que no resuelve" },
         text: {
-          en: "The rule decides by domain name. It can't see the path or the account. If you allow api.github.com, you allow any repository on it, including ones that aren't yours.",
+          en: "The rule decides by domain name. It can’t see the path or the account. If you allow api.github.com, you allow any repository on it, including ones that aren’t yours.",
           es: "La regla decide por nombre de dominio. No ve la ruta ni la cuenta. Si permites api.github.com, permites cualquier repositorio que esté ahí, aunque no sea tuyo.",
         },
       },
@@ -93,7 +93,7 @@ export const projects: Project[] = [
       {
         heading: { en: "What broke while I built it", es: "Lo que falló al construirlo" },
         text: {
-          en: "A regular expression in bash left environment variables empty, so the catalog looked alive when it wasn't. And a recursive chown broke PostgreSQL every time I ran the install script again.",
+          en: "A regular expression in bash left environment variables empty, so the catalog looked alive when it wasn’t. And a recursive chown broke PostgreSQL every time I ran the install script again.",
           es: "Una expresión regular en bash dejaba variables de entorno vacías, así que el catálogo parecía vivo sin estarlo. Y un chown recursivo rompía PostgreSQL cada vez que repetía el script de instalación.",
         },
       },

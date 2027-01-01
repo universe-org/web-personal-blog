@@ -13,7 +13,7 @@ const e = evidence[slug];
 
       {e.type === "policy" && (
         <>
-          <pre tabindex="0"><code>{e.code}</code></pre>
+          <pre tabindex="0" translate="no"><code>{e.code}</code></pre>
           <p class="head">{e.logTitle[lang]}</p>
           {e.log.map(g => (
             <div class="log">
@@ -22,7 +22,7 @@ const e = evidence[slug];
                 {g.lines.map(l => (
                   <li>
                     <code class="time">{l.time}</code>
-                    <code>{l.target}</code>
+                    <code translate="no">{l.target}</code>
                     <code class={l.ok ? "is-ok" : "is-bad"}>{l.verdict[lang]}</code>
                   </li>
                 ))}
@@ -43,7 +43,7 @@ const e = evidence[slug];
       {e.type === "diff" && (
         <ul class="diff">
           {e.lines.map(l => (
-            <li class={l.op === "+" ? "is-ok" : "is-bad"}><code>{l.op}</code><code>{l.text}</code></li>
+            <li class={l.op === "+" ? "is-ok" : "is-bad"}><code>{l.op}</code><code translate="no">{l.text}</code></li>
           ))}
         </ul>
       )}

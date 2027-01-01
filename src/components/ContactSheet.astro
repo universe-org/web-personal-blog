@@ -28,8 +28,8 @@ const mail = (subject: string) => `mailto:${siteConfig.email}?subject=${encodeUR
 <section class="other">
   <h2>{c.otherTitle}</h2>
   <p>
-    <a href={siteConfig.social.linkedin} rel="noopener">LinkedIn</a>
-    <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+    <a href={siteConfig.social.linkedin} rel="noopener" class="tap">LinkedIn</a>
+    <a href={`mailto:${siteConfig.email}`} class="tap">{siteConfig.email}</a>
   </p>
 </section>
 
@@ -43,7 +43,7 @@ const mail = (subject: string) => `mailto:${siteConfig.email}?subject=${encodeUR
   .reasons p { margin-top: 0.375rem; }
   .btn { min-width: 13rem; }
   .other { margin-top: 3.5rem; }
-  .other p { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 0.75rem; }
+  .other p { display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; margin-top: 0.75rem; }
   .other a { overflow-wrap: anywhere; }
   @media (max-width: 600px) { .btn { width: 100%; } }
 </style>

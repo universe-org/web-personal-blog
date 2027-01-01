@@ -13,7 +13,7 @@ const posts = await getPosts(lang);
 </header>
 
 <div class="list">
-  {posts.length > 0 ? <PostList lang={lang} posts={posts} /> : (
+  {posts.length > 0 ? <PostList lang={lang} posts={posts} heading="h2" /> : (
     <>
       <p>{b.empty}</p>
       <a href={`/${lang}/talks/`} class="btn">{ui[lang].home.ctaTalks}</a>

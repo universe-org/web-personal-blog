@@ -96,7 +96,7 @@ spec:
       { op: "+", text: "[las charts de Helm para OpenTelemetry](https://github.com/open-telemetry/opentelemetry-helm-charts)" },
     ],
     caption: {
-      en: "Excerpt from the diff. The link was split in two and didn't work as a link.",
+      en: "Excerpt from the diff. The link was split in two and didn’t work as a link.",
       es: "Extracto del diff. El enlace estaba partido en dos y no funcionaba como enlace.",
     },
   },
