@@ -1,44 +1,45 @@
-// A portal. Each team arrives with its own odd shape and comes out with the same finished
-// piece: that is what a template does.
+// One template, many services: a frame moves over the board and leaves the same
+// piece in every slot: a box, a cylinder and a bar.
 import type { Figure } from "../topic";
-import { clamp, css, mix, prism, seeded, TAU } from "../scene";
-import { WHITE, ball, camera, fill, glow, ribbon, sample, stroke, type V3 } from "../flow";
+import { clamp, css, mix, type RGB } from "../scene";
+import { WHITE, block, dot, drum, iso, line, plate, poly, ring } from "../iso";
 
-const R = 3.25, TUBE = 0.62, ITEMS = 7, T = 9;
+const SLOTS = [-1, 0, 1].flatMap(a => [-1, 0, 1].map(b => [a * 1.95, b * 1.95])).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+const STEP = 1.15, CYCLE = SLOTS.length * STEP + 4;
+const ease = (k: number) => 1 - (1 - clamp(k, 0, 1)) ** 3;
 
 const draw: Figure = (v, { x, y, u, c }) => {
-  const { t, mx, pal } = v, yaw = 0.78 + 0.07 * Math.sin(t * 0.4) + mx * 0.4, P = camera(x, y, u, yaw, 0.16, 15);
-  // The ring: lines that run around it and twist slowly.
-  const lines = 15, ring = (back: boolean) => {
-    for (let j = 0; j < lines; j++) {
-      const pts = sample(96, k => { const a = k * TAU, b = (j / lines) * TAU + a * 2 + t * 0.35, r = R + Math.cos(b) * TUBE; return P([Math.cos(a) * r, Math.sin(a) * r, Math.sin(b) * TUBE]); });
-      for (let i = 0; i < 96; i += 2) {
-        const d = pts[i][2], k = i / 96, b = (j / lines) * TAU + k * TAU * 2 + t * 0.35; if (Math.sin(b) * Math.cos(yaw) - Math.cos(k * TAU) * Math.cos(b) * Math.sin(yaw) < 0 !== back) continue;
-        stroke(v, pts.slice(i, i + 3), css(mix(prism(pal, 0.5 + 0.5 * Math.sin(k * TAU + t * 0.25)), WHITE, pal.dark && !back ? 0.15 : 0), (back ? 0.3 : 0.9) * clamp(0.75 + d * 0.09, 0.4, 1)), back ? 1 : 1.7);
-      }
-    }
+  const { t, mx, pal } = v, P = iso(x + mx * 20, y + u * 1.5, u), now = t % CYCLE, S = 0.78;
+  const service = (a: number, b: number, z: number, alpha: number, live: number) => {
+    const main: RGB = mix(c, pal.pink, 0.35);
+    block(v, P, a - S, b - S, z, S * 2, S * 2, 0.16, mix(c, pal.paper, 0.35), alpha);
+    block(v, P, a - 0.6, b - 0.6, z + 0.16, 0.72, 0.72, 0.95 + 0.06 * Math.sin(t * 2 + a + b), main, alpha);
+    drum(v, P, a + 0.42, b - 0.24, z + 0.16, 0.27, 0.62, mix(c, WHITE, 0.55), alpha);
+    block(v, P, a - 0.6, b + 0.22, z + 0.16, 1.22, 0.4, 0.26, pal.teal, alpha);
+    if (live > 0) dot(v, P(a + 0.42, b - 0.24, z + 0.78), u * 0.07 * live, css(WHITE, alpha * (0.6 + 0.4 * Math.sin(t * 4 + a * 3))));
   };
-  const items = sample(ITEMS - 1, (_, i) => { const s = t / T + i / ITEMS, n = Math.floor(s) * ITEMS + i; return { k: s % 1, n, a: seeded(n) * TAU, far: 0.5 + seeded(n + 9) * 0.9 }; });
-  const where = ({ a, far }: (typeof items)[number], k: number): V3 => { const z = -6.4 + k * 12.2, w = far * (0.35 + Math.abs(z) * 0.16); return [Math.cos(a) * w, Math.sin(a) * w * 0.8 + 0.15 * Math.sin(k * 12 + a), z]; };
-  const trail = (it: (typeof items)[number], from: number, to: number, col: typeof c) => ribbon(v, sample(14, k => P(where(it, from + (to - from) * k))), k => css(col, 0.5 * k), 1.6, 2);
-  const fade = (k: number) => clamp(k * 7, 0, 1) * clamp((1 - k) * 7, 0, 1), GATE = 6.4 / 12.2;
+  plate(v, P, 3.15, 3.15, 0, c, 1);
+  for (const [a, b] of SLOTS) poly(v, [P(a - S, b - S), P(a + S, b - S), P(a + S, b + S), P(a - S, b + S)], css(c, 0.1), css(c, 0.45));
 
-  glow(v, P([0, 0, 0]), u * 4.6, c, pal.dark ? 0.35 : 0.22);
-  items.filter(i => i.k < GATE).forEach(it => { // every one different
-    const p = P(where(it, it.k)), r = u * (0.36 + seeded(it.n + 5) * 0.22), a = fade(it.k), lobes = 2 + Math.floor(seeded(it.n + 2) * 4), col = prism(pal, seeded(it.n + 7));
-    trail(it, Math.max(0, it.k - 0.12), it.k, col);
-    const blob = sample(30, k => { const w = k * TAU, q = r * (1 + 0.3 * Math.sin(w * lobes + it.n) + 0.14 * Math.sin(w * (lobes + 1) - t)); return [p[0] + Math.cos(w + t * 0.5) * q, p[1] + Math.sin(w + t * 0.5) * q, 0] as [number, number, number]; });
-    fill(v, blob, css(mix(col, pal.paper, 0.45), a)); for (const q of [1, 0.68, 0.36]) stroke(v, blob.map(([X, Y, Z]) => [p[0] + (X - p[0]) * q, p[1] + (Y - p[1]) * q, Z] as [number, number, number]), css(mix(col, WHITE, pal.dark ? 0.3 : 0), a * (q === 1 ? 1 : 0.6)), q === 1 ? 2 : 1.2, true);
+  const out = clamp((now - CYCLE + 1.1) / 1, 0, 1), i = Math.min(Math.floor(now / STEP), SLOTS.length - 1), k = (now - i * STEP) / STEP;
+  const from = SLOTS[Math.max(i - 1, 0)], m = ease(k * 2.4), done = now > SLOTS.length * STEP;
+  const home = done ? ease((now - SLOTS.length * STEP) / 1.6) : 0;
+  const fx = (from[0] + (SLOTS[i][0] - from[0]) * m) * (1 - home) + SLOTS[0][0] * home, fy = (from[1] + (SLOTS[i][1] - from[1]) * m) * (1 - home) + SLOTS[0][1] * home;
+  const F = 3.5 + 0.08 * Math.sin(t * 2);
+  SLOTS.map((s, n) => ({ s, n })).sort((p, q) => p.s[0] + p.s[1] - q.s[0] - q.s[1]).forEach(({ s: [a, b], n }) => {
+    const age = now - n * STEP - STEP * 0.42; if (age < 0) return;
+    const fall = clamp(age / 0.42, 0, 1);
+    service(a, b, (F - 0.3) * (1 - fall * fall) + out * out * 1.6, clamp(age * 6, 0, 1) * (1 - out), clamp(age - 0.6, 0, 1));
+    const wave = clamp((age - 0.42) / 0.5, 0, 1);
+    if (wave > 0 && wave < 1) line(v, ring(P, a, b, 0, S + wave * 0.55), css(pal.ink, 0.7 * (1 - wave)), 1.6);
   });
-  ring(true);
-  fill(v, sample(64, k => P([Math.cos(k * TAU) * (R - 0.45), Math.sin(k * TAU) * (R - 0.45), 0])), css(mix(pal.violet, pal.paper, pal.dark ? 0.72 : 0.7), 0.5));
-  for (let j = 0; j < 9; j++) // the surface of the portal turns
-    ribbon(v, sample(40, k => { const r = (R - 0.45) * (1 - k * 0.97), a = (j / 9) * TAU + k * 3.4 - t * 0.5; return P([Math.cos(a) * r, Math.sin(a) * r, -k * 0.5]); }), k => css(mix(pal.teal, pal.pink, k), 0.55 * (1 - k * 0.6)), 1.4, 4);
-  items.forEach(it => { const s = Math.abs(it.k - GATE) * T; if (s < 1.1 && it.k > GATE) { const o = where(it, GATE); for (const q of [1, 0.6]) stroke(v, sample(40, k => P([o[0] + Math.cos(k * TAU) * s * 1.7 * q, o[1] + Math.sin(k * TAU) * s * 1.7 * q, 0])), css(pal.dark ? WHITE : pal.teal, 0.7 * (1 - s / 1.1)), 1.6); } });
-  ring(false);
-  items.filter(i => i.k >= GATE).sort((a, b) => a.k - b.k).forEach(it => { // every one the same
-    const at = where(it, it.k), p = P(at), a = fade(it.k), size = 0.42 * clamp((it.k - GATE) * 14, 0, 1), halo = (from: number, to: number) => stroke(v, sample(20, k => { const w = (from + (to - from) * k) * TAU; return P([at[0] + Math.cos(w) * size * 1.9, at[1] + Math.sin(w) * size * 0.55 + Math.cos(w) * 0.16, at[2] + Math.sin(w) * size * 1.9]); }), css(pal.pink, a), 2);
-    trail(it, Math.max(GATE, it.k - 0.16), it.k, pal.teal); glow(v, p, u * 1.3, pal.teal, 0.4 * a); halo(0.5, 1); ball(v, p, u * size * 1.15, pal.teal, a); halo(0, 0.5);
-  });
+
+  // The template
+  const q = 0.98, T = (a: number, b: number, z = F) => P(fx + a, fy + b, z), glow = css(mix(pal.teal, WHITE, 0.25));
+  if (!done) for (const [a, b] of [[-S, S], [S, S], [S, -S]]) line(v, [T(a, b), T(a, b, 0.05)], css(pal.teal, 0.28), 1);
+  poly(v, [T(-q, -q), T(q, -q), T(q, q), T(-q, q)], css(pal.teal, 0.2), glow, 2.2);
+  for (const [a, b, d, e] of [[-0.6, -0.6, 0.72, 0.72], [-0.6, 0.22, 1.22, 0.4]])
+    poly(v, [T(a, b), T(a + d, b), T(a + d, b + e), T(a, b + e)], css(pal.teal, 0.25), glow, 1.3);
+  poly(v, ring(P, fx + 0.42, fy - 0.24, F, 0.27), css(pal.teal, 0.25), glow, 1.3);
 };
 export default draw;

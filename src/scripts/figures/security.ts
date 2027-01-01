@@ -1,57 +1,60 @@
-// A shield made of contour lines. Traffic arrives from the right: what is allowed goes
-// through, and the rest stops at the edge and makes the lines ripple.
+// A solid shield with a dial turning behind it. Traffic arrives from the right: the round
+// pieces are allowed and go through, the boxes break against it.
 import type { Figure } from "../topic";
-import { clamp, css, mix, prism, seeded, type Point } from "../scene";
-import { WHITE, ball, camera, comet, fill, glow, ribbon, sample, stroke, type V3 } from "../flow";
+import { clamp, css, mix, seeded, TAU, type Point } from "../scene";
+import { WHITE, ball, glow } from "../flow";
+import { dot, line, poly } from "../iso";
 
-// Right half of the outline, top to tip: three curves, in units of the half width.
-const CURVES: Point[][] = [
-  [[0, 1.16], [0.34, 1.1], [0.55, 0.9], [0.86, 0.87]], [[0.86, 0.87], [1.02, 0.85], [1.06, 0.72], [1.05, 0.46]], [[1.05, 0.46], [1.02, -0.42], [0.66, -0.98], [0, -1.34]],
-];
-const bezier = ([a, b, c, d]: Point[], k: number): Point => [0, 1].map(i => a[i] * (1 - k) ** 3 + 3 * b[i] * k * (1 - k) ** 2 + 3 * c[i] * k * k * (1 - k) + d[i] * k ** 3) as Point;
-const HALF = [14, 8, 30].flatMap((n, j) => Array.from({ length: n }, (_, i) => bezier(CURVES[j], i / n)));
-const OUTLINE: Point[] = [...HALF, [0, -1.34], ...HALF.slice(1).reverse().map(([x, y]): Point => [-x, y])];
-const LEVELS = 15, LANES = [0.62, 0.3, 0, -0.34, -0.62], SIZE = 3.55, T = 4.2, START = 2.05, SPAN = 4.1;
-const edge = (y: number) => { let best = 1; for (const [a, b] of HALF) if (Math.abs(b - y) < 0.05) best = a; return best; };
+// Half outline, top to tip, in units of the shield's half width: straight shoulders, curved sides.
+const side = (k: number): Point => { const a = k * 1.5; return [Math.cos(a) ** 0.85 * 1.0, -0.2 + 1.5 * Math.sin(a) / Math.sin(1.5)]; };
+const EDGE: Point[] = [[0, -1.2], [0.42, -1.0], [1, -0.86], ...Array.from({ length: 15 }, (_, i) => side(i / 15)), [0, 1.34]];
+const OUTLINE: Point[] = [...EDGE, ...EDGE.slice(1, -1).reverse().map(([x, y]): Point => [-x, y])];
+const HEX = 0.155, CELLS: Point[] = [];
+for (let r = -9; r <= 9; r++) for (let q = -7; q <= 7; q++) CELLS.push([(q + (r & 1) / 2) * HEX * 1.732, r * HEX * 1.5]);
+const LANES = [-0.68, -0.34, 0.02, 0.38, 0.7], START = 1.8, SPAN = 3.6, HIT = 0.8 / SPAN;
 
 const draw: Figure = (v, { x, y, u, c }) => {
-  const { ctx, t, mx, pal } = v, P = camera(x, y, u, 0.3 * Math.sin(t * 0.45) + mx * 0.5, 0.08 * Math.sin(t * 0.6));
-  const packets = sample(9, (_, i) => {
-    const s = t / T + i / 10, id = Math.floor(s) * 10 + i, lane = LANES[Math.floor(seeded(id + 3) * LANES.length)], ok = seeded(id + 77) > 0.55;
-    return { k: s % 1, lane, ok, hit: (START - edge(lane)) / SPAN, id };
-  });
-  const route = (lane: number, id: number) => (k: number) => P([(START - k * SPAN) * SIZE, (lane + 0.05 * Math.sin(k * 9 + id)) * SIZE, 0.2]);
-  const fade = (k: number) => clamp(k * 9, 0, 1) * clamp((1 - k) * 7, 0, 1);
-  packets.filter(p => p.ok).forEach(p => comet(v, route(p.lane, p.id), p.k, 0.16, u * 0.12, pal.teal, fade(p.k)));
+  const { ctx, pal, t, mx } = v, S = u * 3.15, turn = 0.3 * Math.sin(t * 0.5) + mx * 0.5, sx = Math.cos(turn);
+  const at = ([a, b]: Point, k = 1, back = 0): Point => [x + a * k * sx * S - Math.sin(turn) * back * u - back * u * 0.15, y + (b * k - 0.04) * S + back * u * 0.1];
+  const packets = Array.from({ length: 9 }, (_, i) => { const s = t / 3.6 + i / 9, id = Math.floor(s) * 9 + i; return { k: s % 1, y: LANES[Math.floor(seeded(id + 3) * LANES.length)], ok: seeded(id + 77) > 0.5, id }; });
+  const fade = (k: number) => clamp(k * 8, 0, 1) * clamp((1 - k) * 6, 0, 1), px = (k: number) => x + (START - k * SPAN) * S;
+  const box = (X: number, Y: number, r: number, a: number) => { const o = r * 0.5; poly(v, [[X - r, Y - o], [X, Y], [X, Y + r], [X - r, Y + o]], css(mix(pal.pink, pal.shade, 0.25), a)); poly(v, [[X + r, Y - o], [X, Y], [X, Y + r], [X + r, Y + o]], css(mix(pal.pink, pal.shade, 0.5), a)); poly(v, [[X, Y - r], [X + r, Y - o], [X, Y], [X - r, Y - o]], css(mix(pal.pink, WHITE, 0.25), a)); };
 
-  const waves = packets.filter(p => !p.ok && p.k > p.hit).map(p => ({ x: edge(p.lane), y: p.lane, s: (p.k - p.hit) * T }));
-  const at = ([a, b]: Point, s: number): { p: V3; near: number } => {
-    let push = 0, near = 0;
-    for (const w of waves) {
-      const d = Math.hypot(a * s - w.x, b * s - w.y), e = Math.exp(-((d - w.s * 0.85) ** 2) * 16) * Math.exp(-w.s * 1.3);
-      push -= e * 0.13; near += e * 1.5;
-    }
-    const breathe = 1 + 0.012 * Math.sin(t * 1.4 + s * 7);
-    return { p: [a * (s * breathe + push) * SIZE, b * (s * breathe + push) * SIZE, (1 - s * s) * 1.5 - 0.3], near: clamp(near, 0, 1) };
-  };
-  const rim = OUTLINE.map(p => P(at(p, 1).p)), top = y - 1.2 * SIZE * u, g = ctx.createLinearGradient(x - 3 * u, top, x + 3 * u, y + 1.3 * SIZE * u);
-  g.addColorStop(0, css(mix(pal.pink, pal.paper, pal.dark ? 0.62 : 0.72), 0.94)); g.addColorStop(1, css(mix(pal.violet, pal.paper, pal.dark ? 0.84 : 0.86), 0.94));
-  fill(v, rim, g);
-  for (let n = 0; n < LEVELS; n++) {
-    const s = 1 - (n / (LEVELS - 1)) * 0.7, pts = OUTLINE.map(p => at(p, s)), tone = mix(prism(pal, (n / LEVELS) * 0.62), WHITE, pal.dark ? 0.12 : 0), Q = pts.map(p => P(p.p));
-    stroke(v, Q, css(tone, n ? 0.72 : 1), n ? 1.3 : 2.6, true);
-    if (pts.some(p => p.near > 0.05)) ribbon(v, Q, k => css(pal.dark ? WHITE : pal.pink, pts[Math.round(k * (Q.length - 1))].near), 2.2, 1);
+  // The dial: marks, and arcs that turn in opposite directions
+  const arc = (r: number, from: number, to: number, col: string, w: number) => { ctx.lineCap = "butt"; ctx.beginPath(); ctx.ellipse(x, y, r * u * (0.9 + 0.1 * sx), r * u, 0, from, to); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.lineCap = "round"; };
+  for (let i = 0; i < 72; i++) { const a = (i / 72) * TAU, r = i % 6 ? 4.72 : 4.55; line(v, [[x + Math.cos(a) * r * u, y + Math.sin(a) * r * u], [x + Math.cos(a) * 4.9 * u, y + Math.sin(a) * 4.9 * u]], css(mix(c, pal.violet, 0.5), i % 6 ? 0.35 : 0.8), i % 6 ? 1 : 2); }
+  for (let i = 0; i < 3; i++) { const a = t * 0.22 + (i / 3) * TAU, b = -t * 0.34 + (i / 3) * TAU; arc(5.25, a, a + 1.25, css(pal.violet, 0.75), u * 0.13); arc(4.2, b, b + 0.7, css(pal.teal, 0.6), u * 0.08); }
+
+  packets.filter(p => p.ok).forEach(p => { const Y = y + p.y * S, X = px(p.k), a = fade(p.k); line(v, [[X + u * 1.3, Y], [X + u * 0.35, Y]], css(pal.teal, 0.5 * a), 2); glow(v, [X, Y], u * 0.8, pal.teal, 0.4 * a); ball(v, [X, Y], u * 0.24, pal.teal, a); });
+
+  for (let i = 6; i >= 1; i--) poly(v, OUTLINE.map(p => at(p, 1, i / 6)), css(mix(c, pal.shade, 0.6)), i === 6 ? css(mix(c, pal.shade, 0.3)) : undefined);
+  // A steel frame cut in facets, each catching the light by where it faces
+  const IN = 0.83;
+  OUTLINE.forEach((p, i) => { const q = OUTLINE[(i + 1) % OUTLINE.length], nx = q[1] - p[1], ny = p[0] - q[0], l = Math.hypot(nx, ny), lit = clamp((-nx * 0.5 - ny * 0.85) / l, -1, 1), col = css(lit > 0 ? mix(c, WHITE, 0.15 + lit * 0.5) : mix(c, pal.shade, 0.12 - lit * 0.42)); poly(v, [at(p), at(q), at(q, IN), at(p, IN)], col, col, 0.8); });
+  const inner = OUTLINE.map(p => at(p, IN)), half = (s: number) => poly(v, OUTLINE.filter(p => p[0] * s >= 0).sort((a, b) => a[1] - b[1]).map(p => at(p, IN)), css(mix(mix(pal.pink, pal.violet, 0.6), pal.shade, s < 0 ? 0.28 : 0.5))); // two planes that meet in the middle
+  half(-1); half(1);
+  ctx.save(); ctx.beginPath(); inner.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.closePath(); ctx.clip();
+  for (const cell of CELLS) { // cells light up where something was just stopped
+    let lit = 0.03 + 0.03 * Math.sin(t * 1.3 + cell[0] * 5 + cell[1] * 3);
+    for (const p of packets) { const s = p.k - HIT; if (!p.ok && s > 0 && s < 0.35) lit += 0.85 * (1 - s / 0.35) * clamp(1 - Math.abs(Math.hypot(cell[0] - 1, cell[1] - p.y) - s * 4) * 3.5, 0, 1); }
+    poly(v, Array.from({ length: 6 }, (_, i) => at([cell[0] + Math.sin((i * TAU) / 6) * HEX * 0.9, cell[1] + Math.cos((i * TAU) / 6) * HEX * 0.9])), css(WHITE, Math.max(lit, 0)), css(WHITE, 0.12));
   }
-  // Keyhole
-  const [kx, ky] = P([0, 0.1, 1.5]), r = u * 0.46, hole = css(pal.dark ? WHITE : mix(pal.violet, pal.shade, 0.5));
-  glow(v, [kx, ky], u * 2.1, c, 0.5); ctx.fillStyle = hole; ctx.beginPath(); ctx.arc(kx, ky - r * 0.35, r, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(kx - r * 0.42, ky); ctx.quadraticCurveTo(kx - r * 0.5, ky + r, kx - r * 0.78, ky + r * 1.75); ctx.quadraticCurveTo(kx, ky + r * 2.15, kx + r * 0.78, ky + r * 1.75); ctx.quadraticCurveTo(kx + r * 0.5, ky + r, kx + r * 0.42, ky); ctx.fill();
+  ctx.restore();
+  line(v, [...inner, inner[0]], css(mix(c, WHITE, 0.5), 0.9), 1.4);
+
+  // A round plate with the padlock
+  const disc = (r: number, back = 0) => Array.from({ length: 48 }, (_, i) => { const a = (i / 48) * TAU; return at([Math.cos(a) * r, 0.02 + Math.sin(a) * r], 1, back); }), [dx, dy] = at([0, 0.02]), metal = ctx.createLinearGradient(dx - S * 0.5, dy - S * 0.5, dx + S * 0.5, dy + S * 0.5);
+  metal.addColorStop(0, css(mix(c, WHITE, 0.75))); metal.addColorStop(0.5, css(mix(c, pal.violet, 0.5))); metal.addColorStop(1, css(mix(pal.violet, pal.shade, 0.5)));
+  poly(v, disc(0.53, 0.14), css(pal.shade, 0.5)); poly(v, disc(0.52), metal); poly(v, disc(0.44), css(mix(pal.violet, pal.shade, 0.72)), css(WHITE, 0.25));
+  const arch = Array.from({ length: 15 }, (_, i): Point => { const a = Math.PI + (i / 14) * Math.PI; return at([Math.cos(a) * 0.135, -0.1 + Math.sin(a) * 0.155]); }), [bx, by] = at([-0.215, -0.03]), [ex, ey] = at([0.215, 0.3]), dark = css(mix(pal.violet, [10, 10, 15], 0.65));
+  line(v, [at([-0.135, 0]), ...arch, at([0.135, 0])], css(WHITE), S * 0.055); ctx.beginPath(); ctx.roundRect(bx, by, ex - bx, ey - by, S * 0.04); ctx.fillStyle = css(WHITE); ctx.fill();
+  dot(v, at([0, 0.11]), S * 0.046, dark); line(v, [at([0, 0.11]), at([0, 0.21])], dark, S * 0.036);
 
   packets.filter(p => !p.ok).forEach(p => {
-    const s = (p.k - p.hit) * T, path = route(p.lane, p.id);
-    if (s < 0) return comet(v, path, p.k, 0.16, u * 0.12, pal.pink, fade(p.k));
-    const [hx, hy] = path(p.hit); glow(v, [hx, hy], u * (0.5 + s), pal.pink, clamp(0.8 - s * 1.4, 0, 1));
-    for (let i = 0; i < 7; i++) { const a = -1.2 + i * 0.4, d = u * s * (1.6 + seeded(p.id + i) * 1.4); ball(v, [hx + Math.cos(a) * d, hy + Math.sin(a) * d + s * s * u], u * 0.07, pal.pink, clamp(1 - s * 1.5, 0, 1)); }
+    const Y = y + p.y * S, s = p.k - HIT, a = fade(p.k), X = px(p.k);
+    if (s < 0) { line(v, [[X + u * 1.3, Y], [X + u * 0.35, Y]], css(pal.pink, 0.5 * a), 2); return box(X, Y, u * 0.27, a); }
+    const X0 = at([1, 0])[0], q = s * 5; if (q > 1) return; glow(v, [X0, Y], u * (0.8 + q * 1.4), pal.pink, 0.7 * (1 - q));
+    for (let i = 0; i < 9; i++) { const w = -1.3 + (i / 8) * 2.6, d = s * 9 * u * (0.7 + seeded(i + p.id) * 0.7); box(X0 + Math.cos(w) * d, Y + Math.sin(w) * d + q * q * u * 0.7, u * 0.11 * (1 - q * 0.6), 1 - q); }
   });
 };
 export default draw;

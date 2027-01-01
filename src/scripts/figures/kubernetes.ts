@@ -1,208 +1,66 @@
-// A container ship on a wireframe sea: "Kubernetes" is Greek for helmsman. It has a
-// small projection of its own, with the camera low over the water.
+// A sailing ship loaded with containers: "Kubernetes" is Greek for helmsman. Curved sails,
+// straight cargo.
 import type { Figure } from "../topic";
-import { clamp, css, mix, type RGB } from "../scene";
+import { clamp, css, mix, prism, TAU, type RGB } from "../scene";
+import { WHITE, ball, fill, glow, sample, stroke, type P3, type V3 } from "../flow";
+import { AHEAD, sea } from "../sea";
 
-type V3 = [number, number, number];
+const HALF = 5.2, BEAM = 1.25, BRACE = 0.62; // how far the yards are turned to show the sails
+const SIDE: V3 = [-AHEAD[2], 0, AHEAD[0]];   // starboard, the near side
+// Masts from stern to bow: place, and for each sail its foot, head, and half width
+const MASTS = [{ l: -2.9, top: 6.6, sails: [[2.75, 4.3, 1.5], [4.3, 5.9, 1.1]] }, { l: -0.1, top: 8, sails: [[2.85, 4.6, 1.95], [4.7, 6.4, 1.5], [6.5, 7.5, 1]] }, { l: 2.7, top: 7, sails: [[2.9, 4.5, 1.65], [4.6, 6.2, 1.2]] }];
 
-// Ship, in world units. l runs stern to bow, u across, v up.
-const HALF = 8, BEAM = 1.4, SPEED = 1.5;
-const YAW = 0.56;                                   // bow turned toward the visitor
-const F: V3 = [-Math.cos(YAW), 0, -Math.sin(YAW)];  // forward
-const U: V3 = [Math.sin(YAW), 0, -Math.cos(YAW)];   // starboard, the near side
-const CAM_Y = 3.1, CAM_D = 21;
-const STACKS = [[4, 4, 3], [4, 5, 5], [5, 5, 4], [5, 5, 5], [4, 5, 4], [4, 4, 4], [3, 4, 3], [2, 3, 2]];
-
-let ctx: CanvasRenderingContext2D, W = 0, H = 0, f = 0, horizon = 0, shipX = 0, time = 0, camX = 0;
-let ink: Record<"a" | "b" | "hull" | "edge" | "house" | "shade" | "foam", RGB>;
-
-// The water moves past the ship, so the sea scrolls along the heading.
-const sea = (x: number, z: number, fine = 1) => {
-  const X = x + F[0] * SPEED * time, Z = z + F[2] * SPEED * time;
-  return 0.34 * Math.sin(0.33 * X + 0.28 * Z + time * 0.7)
-    + 0.25 * Math.sin(-0.24 * X + 0.52 * Z + time * 0.95)
-    + fine * (0.13 * Math.sin(0.92 * X + 0.34 * Z - time * 1.3) + 0.05 * Math.sin(1.7 * X - 1.2 * Z + time * 1.7));
-};
-const project = (p: V3): [number, number] => {
-  const d = Math.max(p[2] + CAM_D, 0.5);
-  return [W / 2 + (f * (p[0] - camX)) / d, horizon + (f * (CAM_Y - p[1])) / d];
-};
-const path = (pts: V3[]) => {
-  ctx.beginPath();
-  pts.forEach((p, i) => { const [x, y] = project(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-};
-
-function drawSea() {
-  const g = ctx.createLinearGradient(0, 0, W, 0);
-  g.addColorStop(0.05, css(ink.a)); g.addColorStop(0.5, css(mix(ink.a, ink.b, 0.5))); g.addColorStop(0.95, css(ink.b));
-  const step = W > 860 ? 13 : 9;
-  for (let d = 130; d > 5.2; d *= 0.944) {
-    const z = d - CAM_D, fine = clamp(1.4 - d / 60, 0, 1);
-    const pts: [number, number][] = [];
-    for (let sx = -step; sx <= W + step; sx += step) {
-      const x = ((sx - W / 2) * d) / f + camX;
-      pts.push([sx, horizon + (f * (CAM_Y - sea(x, z, fine))) / d]);
-    }
-    ctx.beginPath();
-    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.lineTo(W + step, H + 40); ctx.lineTo(-step, H + 40); ctx.closePath();
-    // Each wave hides the ones behind it by erasing, so the page shows through.
-    ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "#000"; ctx.fill();
-    ctx.globalCompositeOperation = "source-over";
-    ctx.beginPath();
-    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.strokeStyle = g; ctx.lineWidth = clamp(16 / d, 0.6, 1.5);
-    ctx.globalAlpha = clamp((130 - d) / 80, 0, 1) * clamp((d - 4) / 10, 0.12, 1) * 0.5;
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-}
-
-function drawShip() {
-  const cx = shipX, cz = 0;
-  const at = (l: number, u: number): [number, number] => [cx + F[0] * l + U[0] * u, cz + F[2] * l + U[2] * u];
-  const h = (l: number, u: number) => sea(...at(l, u));
-  const bow = (h(6, 0) + h(3, 0)) / 2, stern = (h(-6, 0) + h(-3, 0)) / 2;
-  const heave = (bow + stern) / 2, pitch = ((bow - stern) / 9) * 0.85;
-  const roll = ((h(0, 2.5) - h(0, -2.5)) / 5) * 0.55;
-  const world = (l: number, u: number, v: number): V3 => {
-    const [x, z] = at(l + v * -pitch, u - v * roll);
-    return [x, heave + v + l * pitch + u * roll, z];
-  };
-
-  // Wake: two lines of foam opening behind the stern.
-  ctx.lineWidth = 1.4;
-  for (const side of [-1, 1]) for (let k = 0; k < 26; k++) {
-    const p = (k: number): V3 => {
-      const u = side * (0.9 + k * 0.2) + Math.sin(k * 1.7 + time * 2) * 0.08;
-      const [x, z] = at(-HALF - k * 0.75, u);
-      return [x, sea(x, z) + 0.05, z];
-    };
-    path([p(k), p(k + 0.7)]);
-    ctx.strokeStyle = css(ink.foam, 0.5 * (1 - k / 26)); ctx.stroke();
-  }
-
-  const bowWave = (side: number) => {
-    for (let r = 0; r < 3; r++) {
-      const pts: V3[] = [];
-      for (let k = 0; k <= 12; k++) {
-        const [x, z] = at(7.5 - k * (0.62 - r * 0.05), side * (0.1 + k * (0.17 + r * 0.075)));
-        pts.push([x, sea(x, z) + 0.14 * Math.max(0, 1 - k / 6) + 0.02, z]);
-      }
-      path(pts); ctx.strokeStyle = css(ink.foam, 0.6 - r * 0.15); ctx.lineWidth = 1.6 - r * 0.3; ctx.stroke();
-    }
-  };
-  bowWave(-1);
-
-  // Hull: deck edge on top, cut at the water below.
-  const N = 26;
-  const edge = (side: number) => {
-    const top: V3[] = [], bottom: V3[] = [], paint: V3[] = [];
-    for (let i = 0; i <= N; i++) {
-      const t = -1 + (2 * i) / N;
-      const w = BEAM * (1 - clamp((t - 0.6) / 0.4, 0, 1) ** 2.4) * (1 - 0.2 * clamp((-t - 0.82) / 0.18, 0, 1));
-      const wb = BEAM * (1 - clamp((t - 0.42) / 0.58, 0, 1) ** 1.7);
-      const deck = 1.55 + 0.75 * clamp((t - 0.62) / 0.38, 0, 1) ** 1.8;
-      const p = world(t * HALF, side * w, deck);
-      const q = world(t * HALF * (t > 0 ? 0.93 : 0.98), side * wb, -0.9);
-      const level = sea((p[0] + q[0]) / 2, (p[2] + q[2]) / 2);
-      const k = clamp((p[1] - level) / (p[1] - q[1]), 0.05, 1);
-      top.push(p);
-      const at = (k: number): V3 => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
-      bottom.push(at(k));
-      paint.push(at(Math.min(k, (deck - 0.42) / (deck + 0.9))));
-    }
-    return { top, bottom, paint };
-  };
-  const far = edge(-1), near = edge(1);
-  const fill = (pts: V3[], c: RGB) => {
-    path(pts); ctx.closePath();
-    ctx.fillStyle = css(c); ctx.fill();
-    ctx.strokeStyle = css(ink.edge, 0.7); ctx.lineWidth = 1; ctx.stroke();
-  };
-  const foam = (e: typeof near, from: number) => {
-    for (let i = from; i < N; i++) {
-      const k = i / N, y = 0.03 + 0.03 * Math.sin(i * 2.1 + time * 5), a = e.bottom[i], b = e.bottom[i + 1];
-      path([[a[0], a[1] + y, a[2]], [b[0], b[1] + y, b[2]]]);
-      ctx.strokeStyle = css(ink.foam, 0.35 + 0.6 * k ** 3); ctx.lineWidth = 1.2 + 2.4 * k ** 5; ctx.stroke();
-    }
-  };
-  // Only the bow of the far side can be seen; the rest is behind the hull.
-  const BOW = N - 7;
-  fill([...far.top.slice(BOW), ...far.bottom.slice(BOW).reverse()], mix(ink.hull, ink.edge, 0.35));
-  foam(far, N - 3);
-  fill([...near.top, ...[...far.top].reverse()], mix(ink.hull, ink.edge, 0.2));
-  fill([...near.top, ...[...near.bottom].reverse()], ink.hull);
-  // Painted band, fixed on the hull: the waves cover more or less of it.
-  path([...near.paint, ...[...near.bottom].reverse()]); ctx.closePath();
-  ctx.fillStyle = css(mix(ink.a, ink.shade, 0.25)); ctx.fill();
-
-  const box = (l0: number, l1: number, u0: number, u1: number, v0: number, v1: number, c: RGB, ribs = 0) => {
-    const P = (l: number, u: number, v: number) => world(l, u, v);
-    const face = (pts: V3[], c: RGB) => {
-      path(pts); ctx.closePath(); ctx.fillStyle = css(c); ctx.fill();
-      ctx.strokeStyle = css(ink.shade, 0.55); ctx.lineWidth = 0.8; ctx.stroke();
-    };
-    if (P(l0, u0, v1)[1] < CAM_Y) face([P(l0, u0, v1), P(l1, u0, v1), P(l1, u1, v1), P(l0, u1, v1)], mix(c, [255, 255, 255], 0.22));
-    face([P(l1, u0, v0), P(l1, u1, v0), P(l1, u1, v1), P(l1, u0, v1)], mix(c, ink.shade, 0.42));
-    face([P(l0, u1, v0), P(l1, u1, v0), P(l1, u1, v1), P(l0, u1, v1)], c);
-    if (ribs) {
-      ctx.beginPath();
-      for (let i = 1; i < ribs; i++) {
-        const l = l0 + ((l1 - l0) * i) / ribs;
-        const [ax, ay] = project(P(l, u1, v0 + 0.08)), [bx, by] = project(P(l, u1, v1 - 0.08));
-        ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
-      }
-      ctx.strokeStyle = css(ink.shade, 0.22); ctx.lineWidth = 0.7; ctx.stroke();
-    }
-  };
-
-  // Bridge first: it stands at the stern, behind the cargo.
-  box(-7.3, -6.9, -0.45, 0.45, 1.5, 5.6, mix(ink.b, ink.shade, 0.35));
-  box(-6.7, -5.75, -1.25, 1.25, 1.5, 5.7, ink.house);
-  box(-6.6, -5.65, -1.6, 1.6, 5.7, 6.3, ink.house);
-  for (const v of [2.7, 3.5, 4.3, 5.1]) {
-    path([world(-6.5, 1.26, v), world(-5.95, 1.26, v)]); ctx.strokeStyle = css(ink.b, 0.9); ctx.lineWidth = 1.6; ctx.stroke();
-  }
-  path([world(-5.64, -1.5, 6.02), world(-5.64, 1.6, 6.02), world(-6.55, 1.61, 6.02)]);
-  ctx.strokeStyle = css(ink.b); ctx.lineWidth = 2.2; ctx.stroke();
-  path([world(-6.2, 0, 6.3), world(-6.2, 0, 7.2)]); ctx.strokeStyle = css(ink.edge); ctx.lineWidth = 1.4; ctx.stroke();
-  const [mx, my] = project(world(-6.2, 0, 7.25));
-  ctx.fillStyle = css(ink.a, 0.55 + 0.45 * Math.sin(time * 2.4)); ctx.beginPath(); ctx.arc(mx, my, 2.4, 0, 7); ctx.fill();
-
-  // Cargo: the gradient runs along the ship, far to near so each box covers the next.
-  const LEN = 1.24, WID = 0.84, TALL = 0.72;
-  STACKS.forEach((cols, b) => cols.forEach((n, c) => {
-    for (let k = 0; k < n; k++) {
-      const l = -5.35 + b * (LEN + 0.09), u = (c - 1.5) * (WID + 0.05), v = 1.62 + k * TALL;
-      const seed = (b * 7 + c * 5 + k * 11) % 10;
-      let color = mix(ink.b, ink.a, clamp((b + (seed - 4.5) * 0.28) / 7, 0, 1));
-      if (seed === 3) color = ink.house;
-      else color = mix(color, ink.shade, [0, 0.12, 0.24, 0.06][seed % 4]);
-      box(l, l + LEN, u, u + WID, v, v + TALL - 0.03, color, W > 860 ? 8 : 0);
-    }
-  }));
-
-  // Foam where the hull meets the water, stronger at the bow.
-  foam(near, 0);
-  bowWave(1);
-}
+// Containers, from stern to bow: place along the deck, and how high each side is stacked
+const LONG = 1.12, WIDE = 0.62, TALL = 0.46, CARGO = [[-4.2, 2, 1], [-2.6, 2, 2], [-1.42, 3, 2], [0.2, 3, 3], [1.38, 2, 3]];
 
 const draw: Figure = v => {
-  ({ ctx, W, H, t: time } = v); camX = v.mx * 1.6;
-  const wide = W > 1000, { pal } = v;
-  f = wide ? clamp(W * 0.8, 760, 1180) : clamp(W * 1.12, 340, 780);
-  horizon = H - (wide ? f * 0.25 : f * 0.4); shipX = wide ? 4.9 : 0.2;
-  ink = pal.dark
-    ? { a: pal.pink, b: pal.teal, hull: [26, 26, 40], edge: [86, 86, 122], house: pal.ink, shade: pal.shade, foam: [244, 244, 248] }
-    : { a: pal.pink, b: pal.teal, hull: [43, 41, 64], edge: [109, 106, 140], house: [255, 255, 255], shade: pal.shade, foam: [127, 122, 166] };
-  drawSea();
-  // The sea fades around the pause button, so no wave crosses its text.
-  const b = v.pause, r = b.width * 0.85;
-  ctx.save(); ctx.globalCompositeOperation = "destination-out";
-  ctx.translate(b.x + b.width / 2, b.y + b.height / 2); ctx.scale(1, 0.42);
-  const g = ctx.createRadialGradient(0, 0, r * 0.6, 0, 0, r); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = g; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore();
-  drawShip();
+  const { t, pal } = v, S = sea(v), X0 = S.x + (S.wide ? 0 : 1), k = S.size * (S.wide ? 1 : 0.8), H = (l: number, u: number) => S.height(X0 + (AHEAD[0] * l + SIDE[0] * u) * k, (AHEAD[2] * l + SIDE[2] * u) * k);
+  const bow = (H(5, 0) + H(2.5, 0)) / 2, stern = (H(-5, 0) + H(-2.5, 0)) / 2, heave = (bow + stern) / 2, pitch = ((bow - stern) / 7.5) * 0.9, roll = (H(0, 2) - H(0, -2)) * 0.14 + 0.05 * Math.sin(t * 0.7);
+  const P = (l: number, u: number, h: number): P3 => { const L = l - h * pitch, U = u - h * roll; return S.at([X0 + (AHEAD[0] * L + SIDE[0] * U) * k, heave + (h + l * pitch + u * roll) * k, (AHEAD[2] * L + SIDE[2] * U) * k]); };
+  const tone = (q: number): RGB => mix(prism(pal, clamp(q, 0, 1)), WHITE, pal.dark ? 0.12 : 0), dim = (q: number, a = 0.96) => css(mix(prism(pal, clamp(q, 0, 1)), pal.paper, pal.dark ? 0.82 : 0.86), a);
+  S.rows(200, 0);
+  glow(v, P(0, 0, 4), S.unit * 6.5 * k, pal.violet, pal.dark ? 0.4 : 0.22);
+
+  // Hull: b runs from the rail, 0, to the keel, 1.
+  const deck = (q: number) => 1.15 + 0.95 * clamp(q, 0, 1) ** 2.4 + 0.75 * clamp(-q, 0, 1) ** 2.2;
+  const plank = (b: number, side: number) => sample(40, a => { const q = a * 2 - 1, w = BEAM * (1 - clamp((q + 0.1) / 1.1, 0, 1) ** 2.6) * (1 - 0.3 * clamp(-q, 0, 1) ** 3) * Math.cos(b * 1.35) ** 0.6; return P(q * HALF * (1 - b * 0.16 * (q > 0 ? 1 : 0.5)), side * w, deck(q) - b * (deck(q) + 0.9)); });
+  const hull: RGB = pal.dark ? [30, 29, 48] : [52, 49, 78];
+  const shell = (side: number) => {
+    fill(v, [...plank(0, side), ...plank(1, side).reverse()], css(side > 0 ? hull : mix(hull, pal.shade, 0.4)));
+    fill(v, [...plank(0.52, side), ...plank(1, side).reverse()], css(mix(pal.pink, pal.shade, side > 0 ? 0.22 : 0.5)));
+    for (const j of [0.13, 0.26, 0.39]) stroke(v, plank(j, side), css(mix(hull, WHITE, 0.3), 0.55), 1);
+    const rail = plank(0, side); for (let i = 0; i < 40; i += 4) stroke(v, rail.slice(i, i + 5), css(tone(1 - i / 40)), 2.6);
+  };
+  shell(-1); fill(v, [...plank(0, -1), ...plank(0, 1).reverse()], css(mix(hull, WHITE, 0.14))); stroke(v, plank(0, -1), css(tone(0.5), 0.9), 1.6);
+
+  const spar = P(HALF + 2, 0, 3.1); stroke(v, [P(HALF - 0.4, 0, 2), spar], css(tone(0)), 2.4);
+  const box = (l: number, u: number, h: number, c: RGB) => {
+    const L = l + LONG, U = u + WIDE, T = h + TALL - 0.03, face = (pts: P3[], k: RGB) => { fill(v, pts, css(k)); stroke(v, pts, css(pal.shade, 0.55), 0.8, true); };
+    face([P(l, u, T), P(L, u, T), P(L, U, T), P(l, U, T)], mix(c, WHITE, 0.3)); face([P(L, u, h), P(L, U, h), P(L, U, T), P(L, u, T)], mix(c, pal.shade, 0.42)); face([P(l, U, h), P(L, U, h), P(L, U, T), P(l, U, T)], c);
+    if (S.wide) for (let i = 1; i < 7; i++) { const q = l + (LONG * i) / 7; stroke(v, [P(q, U, h + 0.06), P(q, U, T - 0.06)], css(pal.shade, 0.25), 0.8); }
+  };
+  const cargo = (side: number) => CARGO.forEach(([l, far, near], i) => { for (let n = 0; n < (side > 0 ? near : far); n++) { const c = (i * 3 + n * 2 + (side > 0 ? 1 : 0)) % 7; box(l, side > 0 ? 0.06 : -0.68, deck((l + LONG / 2) / HALF) + 0.04 + n * TALL, c === 3 ? (pal.dark ? pal.ink : WHITE) : mix(prism(pal, [0, 0.9, 0.5, 0, 0.15, 1, 0.7][c]), pal.shade, 0.06)); } });
+  cargo(-1);
+  MASTS.forEach(({ l, top, sails }, m) => {
+    stroke(v, [P(l, 0, 1.1), P(l, 0, top)], css(tone(0.6 - m * 0.25)), 2.4);
+    sails.forEach(([foot, head, wide], n) => {
+      const fillUp = 1 + 0.09 * Math.sin(t * 1.3 - m * 0.8 - n * 0.5), skin = (a: number, b: number): P3 => { // a across, b from foot to head
+        const w = wide * (1 - 0.22 * b), belly = (1 - a * a * 0.85) * Math.sin(Math.PI * (0.12 + b * 0.8)) * 1.15 * fillUp + 0.035 * Math.sin(a * 5 + t * 3 + b * 4), c = a * w;
+        return P(l + 0.12 + belly - c * Math.sin(BRACE), c * Math.cos(BRACE) + belly * 0.12, foot + (head - foot) * b + (1 - b) * 0.24 * (1 - a * a) ); };
+      const edge = [...sample(16, q => skin(q * 2 - 1, 0)), ...sample(12, q => skin(1, q)), ...sample(16, q => skin(1 - q * 2, 1)), ...sample(12, q => skin(-1, 1 - q))], c = 0.78 - m * 0.33 + n * 0.06;
+      fill(v, edge, dim(c, 0.9)); for (let j = 1; j < 12; j++) stroke(v, sample(20, q => skin(q * 2 - 1, j / 12)), css(tone(c + (j / 12 - 0.5) * 0.25), 0.7), 1.2); stroke(v, edge, css(tone(c)), 2, true);
+    });
+    const tip = P(l, 0, top), flag = sample(14, q => { const p = P(l + q * 1.1, 0, top - 0.16 + 0.14 * Math.sin(q * 6 - t * 5) * q); return p; }); stroke(v, flag, css(pal.pink), 2.6); ball(v, tip, 2.6, pal.pink);
+  });
+  // Jibs, from the bowsprit to the front mast
+  for (const [foot, head] of [[HALF + 1.7, 6.6], [HALF + 0.5, 5.4]]) {
+    const A = [foot, 2.95], B = [2.85, head], C = [3.3, 2.5], jib = (a: number, b: number) => { const q = [0, 1].map(i => A[i] * (1 - a) + (B[i] * b + C[i] * (1 - b)) * a); return P(q[0], Math.sin(a * Math.PI) * 0.5 + 0.25 * Math.sin(b * Math.PI) * a, q[1]); };
+    fill(v, [...sample(14, a => jib(a, 0)), ...sample(10, b => jib(1, b)), ...sample(14, a => jib(1 - a, 1))], dim(0.05, 0.85)); for (let j = 0; j <= 7; j++) stroke(v, sample(14, a => jib(a, j / 7)), css(tone(0.05 + j * 0.03), j % 7 ? 0.65 : 1), j % 7 ? 1.1 : 1.7);
+  }
+  cargo(1); shell(1);
+  S.rows(-BEAM * 0.9 * k, -200);
+  // Foam opening from the bow
+  for (const side of [-1, 1]) for (let r = 0; r < 4; r++) stroke(v, sample(20, q => { const l = HALF * 0.86 - q * (9 - r), u = side * (0.15 + q * (1.5 + r * 0.8)), x = X0 + (AHEAD[0] * l + SIDE[0] * u) * k, z = (AHEAD[2] * l + SIDE[2] * u) * k; return S.at([x, S.height(x, z) + 0.06, z]); }), css(pal.dark ? WHITE : pal.violet, 0.5 - r * 0.11), 1.5 - r * 0.2);
+  S.quiet();
 };
 export default draw;
