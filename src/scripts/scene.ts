@@ -58,7 +58,7 @@ export function stage(name: string, paint: (v: View) => void) {
     const area = (e: Element | Range) => { const r = e.getBoundingClientRect(); return new DOMRect(r.x - box.x, r.y - box.y, r.width, r.height); };
     const words = (e: Element) => { const r = document.createRange(); r.selectNodeContents(e); return area(r); }; // the box of a block can be wider
     const all = (q: string) => [...root.parentElement!.querySelectorAll(q)];
-    text = [...all("h1, .lede").map(words), ...all(".btn, .latest").map(area)]; free = Math.max(0, ...text.map(r => r.right));
+    text = [...all("h1, .lede").map(words), ...all(".btn").map(area)]; free = Math.max(0, ...text.map(r => r.right));
     pause = area(button); text.push(pause, ...all(".hint, .back").map(area));
     draw();
   };

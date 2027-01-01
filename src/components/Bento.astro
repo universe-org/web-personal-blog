@@ -1,0 +1,116 @@
+---
+// What has been published, as tiles of different sizes: the newest article first and
+// biggest, then the projects, and the talks on a close-up of the map.
+import TileArt from "./TileArt.astro";
+import { ui } from "../data/site";
+import { projects } from "../data/projects";
+import { talksSorted, talksByCountry } from "../data/talks";
+import { postSlug, readingMinutes, formatDate, type Post } from "../data/posts";
+import { countries } from "../data/worldMap";
+
+interface Props { lang: "en" | "es"; latest?: Post }
+const { lang, latest } = Astro.props;
+const h = ui[lang].home, w = ui[lang].work;
+
+// The map shows only the part of the world where there have been talks.
+const box = (d: string) => {
+  const n = d.match(/-?[\d.]+/g)!.map(Number), x = n.filter((_, i) => i % 2 === 0), y = n.filter((_, i) => i % 2);
+  return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)];
+};
+const shapes = countries.map(c => ({ ...c, box: box(c.d) }));
+const on = new Set(talksByCountry.map(t => t.country)), visited = shapes.filter(c => c.cc && on.has(c.cc));
+const pad = 26, edge = (i: number) => visited.map(c => c.box[i]);
+const x = Math.min(...edge(0)) - pad, y = Math.min(...edge(1)) - pad, x2 = Math.max(...edge(2)) + pad, y2 = Math.max(...edge(3)) + pad;
+const near = shapes.filter(c => !visited.includes(c) && c.box[0] < x2 && c.box[2] > x && c.box[1] < y2 && c.box[3] > y);
+---
+<div class="bento">
+  {latest && (
+    <article class="tile lead">
+      <div class="words">
+        <p class="kind">{h.latest}</p>
+        <h3><a href={`/${lang}/blog/${postSlug(latest)}/`}>{latest.data.title}</a></h3>
+        <p class="about">{latest.data.excerpt}</p>
+        <p class="meta">{formatDate(latest.data.date, lang)}, {readingMinutes(latest)} {ui[lang].blog.minRead}</p>
+      </div>
+      {latest.data.lab && <div class="art"><TileArt name={latest.data.lab} /></div>}
+    </article>
+  )}
+  {[...projects].reverse().slice(0, 3).map(p => (
+    <article class="tile work">
+      <div class="art"><TileArt name={p.slug} /></div>
+      <div>
+        <p class="kind">{w.kinds[p.kind]}</p>
+        <h3><a href={`/${lang}/portfolio/#${p.slug}`}>{p.title[lang]}</a></h3>
+      </div>
+    </article>
+  ))}
+  <article class="tile talks">
+    <div>
+      <h3 class="kind">{ui[lang].talks.heading}</h3>
+      <ul>
+        {talksSorted.slice(0, 3).map(t => (
+          <li><a class="tap" href={`/${lang}/talks/#${t.slug}`}>{t.title[lang]}</a><p class="meta">{t.event}</p></li>
+        ))}
+      </ul>
+      <a class="all tap" href={`/${lang}/talks/`}>{h.allTalks}</a>
+    </div>
+    <svg viewBox={`${x} ${y} ${x2 - x} ${y2 - y}`} aria-hidden="true">
+      {near.map(c => <path d={c.d} class="land" />)}
+      {visited.map(c => <path d={c.d} class="land is-on" />)}
+      {visited.map(c => <circle cx={c.cx} cy={c.cy} r="3.4" />)}
+    </svg>
+  </article>
+</div>
+
+<style>
+  .bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; margin-top: 1.75rem; }
+  .tile {
+    position: relative; overflow: hidden; min-width: 0; padding: 1.5rem;
+    border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--bg-2);
+    transition: border-color var(--ease);
+  }
+  .kind, .meta { font-size: 0.8125rem; color: var(--text-3); }
+  h3.kind { font-weight: 400; letter-spacing: 0; }
+  h3 a, li a { color: var(--text); text-decoration: none; transition: color var(--ease); }
+
+  /* One link, and the whole tile answers to it. */
+  :is(.lead, .work) h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  :is(.lead, .work):hover { border-color: var(--accent); }
+  :is(.lead, .work) h3 a:focus-visible { outline: none; }
+  :is(.lead, .work):has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .lead { grid-column: span 4; grid-row: span 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 1.5rem; padding: 2rem; }
+  .lead .words { display: flex; flex-direction: column; align-self: stretch; }
+  .lead h3 { margin: 0.5rem 0 1rem; font-size: clamp(1.625rem, 2.7vw, 2.25rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.12; }
+  .lead .about { font-size: 0.9375rem; }
+  .lead .meta { margin-top: auto; padding-top: 1.5rem; }
+  .lead .art { align-self: center; margin-right: -3.5rem; aspect-ratio: 1; }
+
+  .work { grid-column: span 2; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
+  .work .art { max-width: 264px; }
+  .work h3 { margin-top: 0.25rem; }
+
+  .talks { grid-column: span 4; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.5rem; }
+  .talks ul { margin: 0.75rem 0 1rem; }
+  .talks li { padding: 0.625rem 0; border-top: 1px solid var(--rule-2); }
+  .talks li a { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; letter-spacing: -0.01em; }
+  .talks li a:hover { color: var(--accent); }
+  .all { font-size: 0.875rem; }
+  .talks svg { position: absolute; right: 0; top: 0; width: 42%; height: 100%; }
+  .land { fill: var(--bg-3); stroke: var(--bg-2); stroke-width: 0.6; }
+  .land.is-on { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 0.8; }
+  circle { fill: var(--accent); stroke: var(--bg-2); stroke-width: 1.2; }
+
+  @media (max-width: 1000px) {
+    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lead { grid-column: span 2; grid-row: auto; }
+    .work, .talks { grid-column: auto; }
+    .talks { grid-template-columns: minmax(0, 1fr); }
+    .talks svg { display: none; }
+  }
+  @media (max-width: 640px) {
+    .bento { grid-template-columns: minmax(0, 1fr); }
+    .lead { grid-column: auto; grid-template-columns: minmax(0, 1fr); padding: 1.5rem; }
+    .lead .art { order: -1; width: min(100%, 14rem); margin: -0.75rem auto -1rem; }
+  }
+</style>

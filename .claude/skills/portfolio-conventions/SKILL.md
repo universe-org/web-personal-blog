@@ -45,7 +45,7 @@ pueden divergir.
 
 | Ruta | Componente |
 |---|---|
-| `/{lang}/` | `HomeSheet` (con `Scene` "universe", `PostList`, `ClosingCta`) |
+| `/{lang}/` | `HomeSheet` (con `Scene` "universe", `Bento`, `PostList`, `ClosingCta`) |
 | `/{lang}/blog/` | `NotesSheet` (con `PostList`) |
 | `/{lang}/blog/<slug>/` | `ArticleSheet` (con `EgressLab` si el artículo lleva `lab: egress`) |
 | `/{lang}/talks/` | `TalksSheet` (con `TalksMap`) |
@@ -105,8 +105,8 @@ Sin puntos medios ("A · B") en los textos visibles ni en los títulos de pesta�
 
 Todo token de color existe en `:root` (claro) **y** en `html.dark`.
 
-- La portada es el universo de temas, no los laboratorios: el inicio solo enlaza charlas, proyectos y artículos en
-  filas. La evidencia de cada caso vive en Proyectos y en los artículos.
+- La portada es el universo de temas, no los laboratorios: debajo, `Bento.astro` enlaza el último
+  artículo, los proyectos y las charlas en tarjetas de distinto tamaño. La evidencia de cada caso vive en Proyectos y en los artículos.
 - `Scene.astro` es el marco de las escenas (canvas 2D, sin librerías). `src/scripts/scene.ts` pone
   tamaño, paleta por tema y pausa; `universe.ts`, `topic.ts` y `layers.ts` dibujan. Se detienen fuera de
   pantalla, con el botón y con `prefers-reduced-motion`: mantén las tres.
@@ -117,7 +117,8 @@ Todo token de color existe en `:root` (claro) **y** en `html.dark`.
 - **El centro es el blog** (`galaxy.ts`): una galaxia que enlaza a Artículos, con una estrella por cada artículo,
   proyecto y charla, del color de su primer tema. Todo lo que aparece en el universo significa algo.
 - David descartó los planetas realistas y los mundos grandes con figuras geométricas: los planetas son pequeños y van en órbita.
-- El último artículo va en la primera pantalla, bajo los botones; la sección de abajo muestra los siguientes.
+- El último artículo es la tarjeta grande del bento; si hay más, van en la lista de abajo. Cada dibujo de
+  `TileArt.astro` explica su publicación: una nueva lleva el suyo o va sin dibujo, nunca uno de adorno.
 - Cada planeta es un enlace real (`<a>`) que `universe.ts` mueve sobre su dibujo: funciona con mouse,
   teclado, toque y sin JavaScript. Al apuntarlo, el universo se detiene.
 - A los temas también se llega desde "Temas" en la barra (un `<details>`, funciona sin JavaScript), desde el
