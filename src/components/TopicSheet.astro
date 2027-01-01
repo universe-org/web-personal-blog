@@ -9,6 +9,7 @@ const { lang, topic } = Astro.props;
 const t = ui[lang], { posts, projects, talks, certs } = await topicContent(topic, lang);
 ---
 <header class="scene-head">
+  <a href={`/${lang}/`} class="back">{t.topics.back}</a>
   <h1>{topics[topic].name[lang]}</h1>
   <p class="lede">{topics[topic].text[lang]}</p>
   <Scene lang={lang} name="topic" data-topic={topic} />
@@ -65,6 +66,7 @@ const t = ui[lang], { posts, projects, talks, certs } = await topicContent(topic
 
 <style>
   .scene-head { min-height: 32rem; }
+  .scene-head h1 { margin-top: 1rem; }
   .scene-head .lede { max-width: 34ch; }
   section { margin-top: clamp(3rem, 6vw, 4.5rem); }
   .posts-box { margin-top: 1.5rem; }

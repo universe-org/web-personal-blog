@@ -116,6 +116,8 @@ Todo token de color existe en `:root` (claro) **y** en `html.dark`.
   entera en varios anchos, en ES y EN.
 - Cada planeta es un enlace real (`<a>`) que `universe.ts` mueve sobre su dibujo: funciona con mouse,
   teclado, toque y sin JavaScript. Al apuntarlo, el universo se detiene.
+- A los temas también se llega desde "Temas" en la barra (un `<details>`, funciona sin JavaScript), desde el
+  menú del celular y desde cada artículo. Las tres listas salen de `topicIds`.
 - Un tema nuevo necesita su entrada en `topics.ts` (nombre, frase y certificaciones), su planeta en
   `planets.ts`, su ícono en `TopicIcon.astro`, su figura en `scripts/figures/<id>.ts` y su id en `content.config.ts`. No agregues un tema sin contenido que mostrar.
 - Los planetas viven solo en el inicio. La página de un tema muestra una **figura propia de ese tema**

@@ -1,6 +1,8 @@
 ---
 import { siteConfig, ui } from "../data/site";
 import { getPosts } from "../data/posts";
+import { topics, topicIds } from "../data/topics";
+import TopicIcon from "../components/TopicIcon.astro";
 
 interface Props {
   lang: "en" | "es";
@@ -30,6 +32,9 @@ const navItems = [
 ];
 const contactHref = `/${lang}/contact/`;
 const isActive = (href: string) => path.startsWith(href);
+const homeHref = `/${lang}/`;
+const topicItems = topicIds.map(id => ({ id, href: `/${lang}/topics/${id}/`, label: topics[id].name[lang] }));
+const inTopics = topicItems.some(i => isActive(i.href));
 ---
 <!doctype html>
 <html lang={lang}>
@@ -71,6 +76,16 @@ const isActive = (href: string) => path.startsWith(href);
   </a>
 
   <nav class="top-nav" aria-label={t.common.mainNav}>
+    <a href={homeHref} class="nav-item" aria-current={path === homeHref ? "page" : undefined}>{t.nav.home}</a>
+    <details class="nav-topics">
+      <summary class:list={["nav-item", { "is-in": inTopics }]}>
+        {t.topics.heading}
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+      </summary>
+      <ul>
+        {topicItems.map(i => <li><a href={i.href} aria-current={isActive(i.href) ? "page" : undefined}><TopicIcon topic={i.id} />{i.label}</a></li>)}
+      </ul>
+    </details>
     {navItems.map(i => (
       <a href={i.href} class="nav-item" aria-current={isActive(i.href) ? "page" : undefined}>{i.label}</a>
     ))}
@@ -92,6 +107,13 @@ const isActive = (href: string) => path.startsWith(href);
   </div>
 
   <nav id="mobile-nav" aria-label={t.common.mainNav} hidden>
+    <a href={homeHref} aria-current={path === homeHref ? "page" : undefined}>{t.nav.home}</a>
+    <div class="menu-topics">
+      <p id="menu-topics">{t.topics.heading}</p>
+      <ul aria-labelledby="menu-topics">
+        {topicItems.map(i => <li><a href={i.href} aria-current={isActive(i.href) ? "page" : undefined}><TopicIcon topic={i.id} />{i.label}</a></li>)}
+      </ul>
+    </div>
     {navItems.map(i => <a href={i.href} aria-current={isActive(i.href) ? "page" : undefined}>{i.label}</a>)}
   </nav>
 </header>
@@ -123,7 +145,15 @@ const isActive = (href: string) => path.startsWith(href);
     toggle?.setAttribute("aria-expanded", String(open));
   };
   toggle?.addEventListener("click", () => setMenu(menu?.hidden ?? false));
+
+  // The topics list closes like a menu: on Escape, or when the focus or a click goes elsewhere.
+  const list = document.querySelector<HTMLDetailsElement>(".nav-topics");
+  const leave = (e: Event) => { if (list?.open && !list.contains(e.target as Node)) list.open = false; };
+  document.addEventListener("pointerdown", leave);
+  document.addEventListener("focusin", leave);
+
   document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && list?.open) { list.open = false; list.querySelector("summary")?.focus(); }
     if (e.key === "Escape" && menu && !menu.hidden) { setMenu(false); toggle?.focus(); }
   });
 </script>
@@ -239,11 +269,30 @@ const isActive = (href: string) => path.startsWith(href);
 
     .top-nav { display: flex; gap: 1.75rem; margin-left: auto; }
     .nav-item {
-      padding: 0.5rem 0; font-size: 0.875rem; font-weight: 500;
+      padding: 0.5rem 0; font-size: 0.875rem; font-weight: 500; white-space: nowrap;
       color: var(--text-2); text-decoration: none; transition: color var(--ease);
     }
     .nav-item:hover, .nav-item[aria-current] { color: var(--text); }
-    .nav-item[aria-current] { box-shadow: inset 0 -2px 0 var(--accent); }
+    .nav-item[aria-current], .nav-item.is-in { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+
+    .nav-topics { position: relative; }
+    .nav-topics summary { display: flex; align-items: center; gap: 0.375rem; cursor: pointer; list-style: none; }
+    .nav-topics summary::-webkit-details-marker { display: none; }
+    .nav-topics summary svg { transition: transform var(--ease); }
+    .nav-topics[open] summary { color: var(--text); }
+    .nav-topics[open] summary svg { transform: rotate(180deg); }
+    .nav-topics ul {
+      position: absolute; top: calc(100% + 0.625rem); left: -1rem; min-width: 13.5rem; padding: 0.5rem;
+      background: var(--bg-2); border: 1px solid var(--rule); border-radius: 16px;
+      box-shadow: 0 18px 40px color-mix(in srgb, #000 28%, transparent);
+    }
+    .nav-topics li a {
+      display: flex; align-items: center; gap: 0.625rem; padding: 0.625rem 0.75rem; border-radius: 10px;
+      font-size: 0.875rem; font-weight: 500; color: var(--text-2); text-decoration: none;
+      transition: color var(--ease), background var(--ease);
+    }
+    .nav-topics li a:hover, .nav-topics li a[aria-current] { color: var(--text); background: var(--bg-3); }
+    .nav-topics li svg, .menu-topics svg { flex: none; color: var(--accent); }
 
     .bar-tools { display: flex; align-items: center; gap: 0.75rem; }
     .lang-toggle { display: flex; font-size: 0.8125rem; font-weight: 500; }
@@ -276,7 +325,7 @@ const isActive = (href: string) => path.startsWith(href);
     .foot-links a { color: var(--text-2); text-decoration: none; }
     .foot-links a:hover { color: var(--text); text-decoration: underline; }
 
-    @media (max-width: 860px) {
+    @media (max-width: 1080px) {
       .top-bar { gap: 0.5rem; flex-wrap: wrap; padding-block: 0.75rem; }
       .top-nav { display: none; }
       .bar-tools { margin-left: auto; gap: 0.25rem; }
@@ -287,8 +336,14 @@ const isActive = (href: string) => path.startsWith(href);
         color: var(--text-2); text-decoration: none; font-weight: 500;
       }
       #mobile-nav a[aria-current] { color: var(--text); }
+      #mobile-nav { max-height: calc(100dvh - 60px); overflow-y: auto; overscroll-behavior: contain; }
+      .menu-topics { padding: 0.875rem 0; border-top: 1px solid var(--rule-2); }
+      .menu-topics p { font-size: 0.8125rem; color: var(--text-3); }
+      .menu-topics ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0 1rem; margin-top: 0.25rem; }
+      #mobile-nav .menu-topics a { display: flex; align-items: center; gap: 0.625rem; min-height: 44px; padding: 0; border: 0; }
     }
     @media (max-width: 480px) { .mark-text { display: none; } }
+    @media (max-width: 350px) { .lang-toggle a { padding-inline: 0.25rem; } .bar-tools { gap: 0; } }
   }
 
   @layer components {
@@ -313,6 +368,8 @@ const isActive = (href: string) => path.startsWith(href);
       width: 100cqw; margin: calc(-1 * clamp(3rem, 8vw, 6rem)) calc((100% - 100cqw) / 2) 0;
       padding: clamp(3rem, 8vw, 6rem) max(var(--pad), calc((100cqw - var(--sheet-w)) / 2)) 4rem;
     }
+
+    .back { display: inline-block; padding: 0.25rem 0; font-size: 0.9375rem; }
 
     .rows { margin-top: 1.5rem; border-bottom: 1px solid var(--rule-2); }
     .rows li {

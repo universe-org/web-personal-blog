@@ -59,7 +59,7 @@ export function stage(name: string, paint: (v: View) => void) {
     const words = (e: Element) => { const r = document.createRange(); r.selectNodeContents(e); return area(r); }; // the box of a block can be wider
     const all = (q: string) => [...root.parentElement!.querySelectorAll(q)];
     text = [...all("h1, .lede").map(words), ...all(".btn").map(area)]; free = Math.max(0, ...text.map(r => r.right));
-    pause = area(button); text.push(pause, ...all(".hint").map(area));
+    pause = area(button); text.push(pause, ...all(".hint, .back").map(area));
     draw();
   };
   const tick = (now: number) => {

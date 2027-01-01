@@ -21,7 +21,7 @@ export const siteConfig = {
 
 export const ui = {
   en: {
-    nav: { work: "Projects", talks: "Talks", blog: "Articles", about: "About", contact: "Let's talk" },
+    nav: { home: "Home", work: "Projects", talks: "Talks", blog: "Articles", about: "About", contact: "Let's talk" },
     common: {
       skip: "Skip to content",
       theme: "Toggle color theme",
@@ -45,7 +45,7 @@ export const ui = {
       closingTitle: "Tried something similar?",
       closingText: "Tell me how it went, or ask me about any of these projects.",
     },
-    topics: { heading: "Topics", more: "More topics" },
+    topics: { heading: "Topics", more: "More topics", back: "Back to the universe" },
     lab: {
       title: "What gets out under each policy",
       text: "Pick a network policy and see which destinations the workload can reach.",
@@ -110,7 +110,7 @@ export const ui = {
     },
   },
   es: {
-    nav: { work: "Proyectos", talks: "Charlas", blog: "Artículos", about: "Sobre mí", contact: "Hablemos" },
+    nav: { home: "Inicio", work: "Proyectos", talks: "Charlas", blog: "Artículos", about: "Sobre mí", contact: "Hablemos" },
     common: {
       skip: "Saltar al contenido",
       theme: "Cambiar tema de color",
@@ -134,7 +134,7 @@ export const ui = {
       closingTitle: "¿Probaste algo parecido?",
       closingText: "Cuéntame cómo te fue, o pregúntame por cualquiera de estos proyectos.",
     },
-    topics: { heading: "Temas", more: "Más temas" },
+    topics: { heading: "Temas", more: "Más temas", back: "Volver al universo" },
     lab: {
       title: "Qué logra salir con cada política",
       text: "Elige una política de red y mira a qué destinos puede llegar la carga.",

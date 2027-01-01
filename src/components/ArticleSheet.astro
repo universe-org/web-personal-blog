@@ -3,6 +3,8 @@ import { render } from "astro:content";
 import EgressLab from "./EgressLab.astro";
 import ClosingCta from "./ClosingCta.astro";
 import { ui } from "../data/site";
+import TopicIcon from "./TopicIcon.astro";
+import { topics } from "../data/topics";
 import { formatDate, readingMinutes, type Post } from "../data/posts";
 
 interface Props { lang: "en" | "es"; post: Post }
@@ -44,6 +46,9 @@ const facts = [
     </nav>
     <div class="prose">
       <Content />
+      <nav class="topics" aria-label={ui[lang].topics.heading}>
+        {post.data.topics.map(id => <a href={`/${lang}/topics/${id}/`} class="btn btn-small"><TopicIcon topic={id} />{topics[id].name[lang]}</a>)}
+      </nav>
       <div class="tags">{post.data.tags.map(t => <span class="tag">{t}</span>)}</div>
     </div>
   </div>
@@ -53,7 +58,8 @@ const facts = [
 
 <style>
   header { max-width: 52rem; }
-  .back { font-size: 0.9375rem; }
+  .topics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 2.5rem 0 1rem; }
+  .topics a { display: inline-flex; align-items: center; gap: 0.5rem; }
   h1 { font-size: clamp(2.125rem, 5vw, 3.5rem); margin-top: 1.25rem; }
   .facts { display: grid; grid-template-columns: repeat(3, auto) minmax(0, 1fr); gap: 1rem 2.5rem; margin-top: 2.25rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
   dt { font-size: 0.8125rem; color: var(--text-3); }
@@ -92,7 +98,7 @@ const facts = [
   .prose :global(table) { display: block; overflow-x: auto; margin: 1.5rem 0; border-collapse: collapse; font-size: 0.9375rem; }
   .prose :global(th), .prose :global(td) { padding: 0.75rem 1.25rem 0.75rem 0; border-bottom: 1px solid var(--rule-2); text-align: left; vertical-align: top; line-height: 1.5; }
   .prose :global(th) { color: var(--text-3); font-weight: 500; }
-  .prose .tags { margin-top: 3rem; }
+  .prose .tags { margin-top: 1.25rem; }
 
   @media (max-width: 980px) {
     .lab-row { grid-template-columns: minmax(0, 1fr); }
