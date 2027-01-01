@@ -7,7 +7,7 @@ type Skin = "dots" | "bands" | "grid" | "waves" | "net";
 type Place = [r: number, a: number];
 // s size, k colour along the gradient. Everything orbits at the same speed, so the
 // gaps never change: these places were searched so that, in a whole turn, no planet
-// or name touches another one or the star. Changing one means checking them again.
+// or name touches another one or the galaxy. Changing one means checking them again.
 export const PLANETS: Record<TopicId, { s: number; k: number; skin: Skin; ring?: boolean; wide: Place; small: Place }> = {
   security: { s: 0.066, k: 0, skin: "dots", ring: true, wide: [0.6, 0], small: [0.62, 0] },
   cloud: { s: 0.078, k: 1, skin: "bands", wide: [0.6, 3.54], small: [0.62, 3.28] },
@@ -24,7 +24,6 @@ const sphere = (n: number): V3[] => Array.from({ length: n }, (_, i) => {
   const y = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - y * y), a = i * 2.39996;
   return [Math.cos(a) * r, y, Math.sin(a) * r];
 });
-export const DOTS = sphere(150);
 const FINE = sphere(420), NODES = sphere(56);
 const LINKS = NODES.flatMap((a, i) => NODES.slice(i + 1).flatMap((b, j) =>
   Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.62 && seeded(i * 57 + j) > 0.35 ? [[a, b]] : []));

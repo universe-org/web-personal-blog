@@ -1,11 +1,14 @@
-// Home header: a star and the site's topics in orbit. Each planet is a real link,
+// Home header: the blog in the middle and its topics in orbit. Each planet is a real link,
 // moved by this script to where its planet is drawn.
 import type { TopicId } from "../data/topics";
-import { stage, clamp, css, prism, TAU, type Palette, type Point, type RGB } from "./scene";
-import { DOTS, PLANETS, drawPlanet, drawStars } from "./planets";
+import { stage, clamp, css, prism, TAU, type Palette, type Point } from "./scene";
+import { drawGalaxy } from "./galaxy";
+import { PLANETS, drawPlanet, drawStars } from "./planets";
 
-const WHITE: RGB = [255, 255, 255], SPEED = 0.05;
-const worlds = [...document.querySelectorAll<HTMLAnchorElement>('[data-scene="universe"] a')].map(el => ({
+const SPEED = 0.05;
+const heart = document.querySelector<HTMLAnchorElement>('[data-scene="universe"] a[data-pieces]');
+const core = heart && { el: heart, glow: 0, pieces: heart.dataset.pieces!.split(" ").map(id => PLANETS[id as TopicId].k) };
+const worlds = [...document.querySelectorAll<HTMLAnchorElement>('[data-scene="universe"] a[data-topic]')].map(el => ({
   el, name: el.querySelector("span")!, half: 0, glow: 0, ...PLANETS[el.dataset.topic as TopicId],
 }));
 let active: HTMLElement | null = null, sized = "", tinted: Palette | null = null;
@@ -41,16 +44,12 @@ const scene = stage("universe", view => {
     ctx.strokeStyle = css(pal.ink, pal.dark ? 0.16 : 0.2); ctx.lineWidth = 1; ctx.stroke();
   }
 
-  const core = R * 0.13 * (1 + 0.015 * Math.sin(t * 1.6));
-  const halo = ctx.createRadialGradient(cx, cy, core * 0.6, cx, cy, core * 4);
-  halo.addColorStop(0, css(pal.pink, pal.dark ? 0.42 : 0.3)); halo.addColorStop(0.35, css(pal.violet, 0.16)); halo.addColorStop(1, css(pal.violet, 0));
-  disc(cx, cy, core * 4, halo);
-  const body = ctx.createLinearGradient(cx - core, cy - core * 0.6, cx + core, cy + core * 0.6);
-  body.addColorStop(0.05, css(pal.pink)); body.addColorStop(0.95, css(pal.teal));
-  disc(cx, cy, core, body);
-  for (const [x, y, z] of DOTS) {
-    const c = Math.cos(t * 0.25), s = Math.sin(t * 0.25), depth = z * c + x * s;
-    if (depth > 0.02) disc(cx + (x * c - z * s) * core * 0.97, cy + y * core * 0.97, 0.5 + depth * 0.8, css(WHITE, 0.15 + 0.6 * depth));
+  if (core) {
+    const r = R * clamp(R / 430, 0.3, 0.37), span = Math.max(r * 1.42, 44);
+    core.glow += ((active === core.el ? 1 : 0) - core.glow) * (view.still ? 1 : 0.15);
+    drawGalaxy(view, { x: cx, y: cy, r, tilt, flat, glow: core.glow, pieces: core.pieces });
+    core.el.style.width = core.el.style.height = `${span}px`; core.el.style.transform = `translate(${cx - span / 2}px, ${cy - span / 2}px)`;
+    spot.set(core.el, [cx, cy]);
   }
 
   for (const w of worlds) {
@@ -66,10 +65,12 @@ const scene = stage("universe", view => {
       const g = ctx.createRadialGradient(p.x, p.y, rad * 0.8, p.x, p.y, rad * 2.6);
       g.addColorStop(0, css(c, 0.55 * w.glow)); g.addColorStop(1, css(c, 0)); disc(p.x, p.y, rad * 2.6, g);
     }
-    const d = Math.hypot(cx - p.x, cy - p.y) || 1; // lit from the star
+    const d = Math.hypot(cx - p.x, cy - p.y) || 1; // lit from the middle
     drawPlanet(view, { ...p, rad, c, skin: w.skin, ring: w.ring, tilt, spin: t * 0.4, light: [(cx - p.x) / d, (cy - p.y) / d] });
 
-    const shift = Math.min(Math.max(p.x, w.half + 4), W - w.half - 4) - p.x; // keeps the name on screen
+    // On the inner orbit the name leans outwards, away from the galaxy. None leaves the screen.
+    const lean = r < 0.7 ? clamp((p.x - cx) / (r * R), -1, 1) * w.half * (R < 160 ? 0.45 : 0.6) : 0;
+    const shift = clamp(p.x + lean, w.half + 4, W - w.half - 4) - p.x;
     w.el.style.transform = `translate(-50%) translate(${p.x.toFixed(1)}px, ${(p.y - size(w.s) * 1.1).toFixed(1)}px)`;
     w.name.style.transform = `translateX(${shift.toFixed(1)}px)`;
     spot.set(w.el, [p.x, p.y]);
@@ -80,7 +81,7 @@ if (scene) {
   const { root, canvas, calm } = scene;
   // A planet under the pointer or in focus waits, so it can be clicked.
   const pick = (el: HTMLElement | null) => { active = el; scene.hold(!!el); };
-  for (const { el } of worlds) {
+  for (const el of [...worlds.map(w => w.el), ...(heart ? [heart] : [])]) {
     el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") pick(el); });
     el.addEventListener("pointerleave", () => pick(null));
     el.addEventListener("focus", () => { if (el.matches(":focus-visible")) pick(el); });

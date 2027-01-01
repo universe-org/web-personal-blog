@@ -112,8 +112,12 @@ Todo token de color existe en `:root` (claro) **y** en `html.dark`.
   pantalla, con el botón y con `prefers-reduced-motion`: mantén las tres.
 - **En el universo nada se cruza**: todos los planetas giran a la misma velocidad, así su separación no
   cambia, y sus lugares en `planets.ts` se buscaron para que en una vuelta completa ningún planeta ni
-  nombre toque a otro, al sol o al texto. Si cambias un lugar, un nombre o un tamaño, mide una vuelta
+  nombre toque a otro, a la galaxia o al texto. Si cambias un lugar, un nombre o un tamaño, mide una vuelta
   entera en varios anchos, en ES y EN.
+- **El centro es el blog** (`galaxy.ts`): una galaxia que enlaza a Artículos, con una estrella por cada artículo,
+  proyecto y charla, del color de su primer tema. Todo lo que aparece en el universo significa algo.
+- David descartó los planetas realistas y los mundos grandes con figuras geométricas: los planetas son pequeños y van en órbita.
+- El último artículo va en la primera pantalla, bajo los botones; la sección de abajo muestra los siguientes.
 - Cada planeta es un enlace real (`<a>`) que `universe.ts` mueve sobre su dibujo: funciona con mouse,
   teclado, toque y sin JavaScript. Al apuntarlo, el universo se detiene.
 - A los temas también se llega desde "Temas" en la barra (un `<details>`, funciona sin JavaScript), desde el

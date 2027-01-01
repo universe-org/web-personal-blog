@@ -34,7 +34,8 @@ export const ui = {
     home: {
       headline: "A universe to explore.",
       lede: "DevOps Universe is a blog about security, cloud, platforms, and automation: lab tests, talks, and projects, with what worked and what didn’t.",
-      pickWorld: "Pick a world to enter.",
+      pickWorld: "Each star is something published.",
+      latest: "Latest",
       ctaWork: "See the projects",
       ctaTalks: "See the talks",
       ctaBlog: "Read the articles",
@@ -123,7 +124,8 @@ export const ui = {
     home: {
       headline: "Un universo por explorar.",
       lede: "DevOps Universe es un blog sobre seguridad, nube, plataformas y automatización: pruebas de laboratorio, charlas y proyectos, con lo que funcionó y lo que no.",
-      pickWorld: "Elige un mundo para entrar.",
+      pickWorld: "Cada estrella es algo publicado.",
+      latest: "Lo más reciente",
       ctaWork: "Ver los proyectos",
       ctaTalks: "Ver las charlas",
       ctaBlog: "Leer los artículos",
