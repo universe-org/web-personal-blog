@@ -28,7 +28,7 @@ const t = ui[lang], { posts, labs, talks, certs } = await topicContent(topic, la
     <ul class="rows">
       {labs.map(p => (
         <li>
-          <h3><a href={`/${lang}/labs/#${p.slug}`}>{p.title[lang]}</a></h3>
+          <h3><a href={`/${lang}/labs/${p.slug}/`}>{p.title[lang]}</a></h3>
           <p translate="no">{p.tags.join(", ")}</p>
         </li>
       ))}

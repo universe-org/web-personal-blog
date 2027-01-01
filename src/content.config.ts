@@ -13,7 +13,8 @@ const posts = defineCollection({
     topics: z.array(z.enum(["security", "cloud", "platforms", "automation", "observability", "ai-agents", "kubernetes"])),
     tags: z.array(z.string()),
     level: z.string(),
-    validated: z.string(),
+    /** Where it was tested and with which versions. Leave it out when nothing was tested. */
+    validated: z.string().optional(),
     /** Interactive figure shown above the article body. */
     lab: z.enum(["egress"]).optional(),
     /** Drafts render in `npm run dev` only, never in a production build. */
@@ -21,4 +22,10 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { posts };
+// The full story of each lab: labs/<slug>/{es,en}.md. Its title, topics, and links live in src/data/labs.ts.
+const labs = defineCollection({
+  loader: glob({ pattern: "*/{en,es}.md", base: "./src/content/labs" }),
+  schema: z.object({}),
+});
+
+export const collections = { posts, labs };

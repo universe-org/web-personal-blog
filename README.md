@@ -20,7 +20,7 @@ npm run preview
 |---|---|
 | Textos de interfaz (EN/ES), email y redes | `src/data/site.ts` |
 | Charlas | `src/data/talks.ts` |
-| Laboratorios | `src/data/labs.ts` |
+| Laboratorios | `src/data/labs.ts` y `src/content/labs/<slug>/{es,en}.md` |
 | Evidencia de cada laboratorio | `src/data/evidence.ts` |
 | Certificaciones y open source | `src/data/credentials.ts` |
 | Un artículo | `src/content/posts/<slug>/{es,en}.md` |

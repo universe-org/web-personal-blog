@@ -23,9 +23,10 @@ pie, pestañas, RSS e imagen para redes. El inicio dice de qué trata el blog, s
 cargo. Quién lo escribe se cuenta solo en "Sobre mí" y "Hablemos".
 
 **Hay artículos y laboratorios, no proyectos** (decisión de David). Un laboratorio es un entorno que se
-arma para responder una pregunta; un artículo cuenta lo que pasó. No hay sección de proyectos: si un texto
+arma para responder una pregunta y su página cuenta todo lo que se hizo. Un artículo enseña un tema o cuenta una
+experiencia: no tiene que salir de un laboratorio, así que los textos generales del blog no dicen "lo que probé". No hay sección de proyectos: si un texto
 menciona uno, enlaza a su repositorio de GitHub, solo si es público. Las contribuciones a código abierto
-van en "Sobre mí".
+van en "Sobre mí", en una frase y sin enlaces a PRs.
 
 **No todo es Kubernetes.** Es un tema más, junto a seguridad, nube, plataformas, automatización,
 observabilidad y agentes de IA. No lo pongas en titulares generales.
@@ -52,9 +53,10 @@ pueden divergir.
 |---|---|
 | `/{lang}/` | `HomeSheet` (con `Scene` "universe", `Bento`, `PostList`, `ClosingCta`) |
 | `/{lang}/blog/` | `NotesSheet` (con `PostList`) |
-| `/{lang}/blog/<slug>/` | `ArticleSheet` (con `EgressLab` si el artículo lleva `lab: egress`) |
+| `/{lang}/blog/<slug>/` | `ArticleSheet` (con `Prose`, y `EgressLab` si el artículo lleva `lab: egress`) |
 | `/{lang}/talks/` | `TalksSheet` (con `TalksMap`) |
-| `/{lang}/labs/` | `LabsSheet` (con `Scene` "layers", `CaseEvidence`, `LabMeta`) |
+| `/{lang}/labs/` | `LabsSheet`, la lista (con `Scene` "layers", `TileArt`) |
+| `/{lang}/labs/<slug>/` | `LabSheet` (con `CaseEvidence`, `LabMeta`, `Prose`) |
 | `/{lang}/about/` | `AboutSheet` ("Sobre mí", con open source y certificaciones) |
 | `/{lang}/topics/<id>/` | `TopicSheet` (con `Scene` "topic", `PostList`) |
 | `/{lang}/contact/` | `ContactSheet` ("Hablemos") |
@@ -68,10 +70,10 @@ pueden divergir.
 - Las URLs retiradas se redirigen en `astro.config.mjs` (`redirects`), no se dejan en 404.
 - El menú no lleva "Inicio": para eso está el logo. "Artículos", el RSS del pie y `/blog/` en el
   sitemap aparecen solos cuando hay un artículo publicado. En `npm run dev` los borradores cuentan.
-- Cada laboratorio tiene como ancla su `slug` (`/labs/#<slug>`) y cada charla el suyo.
+- Cada charla tiene como ancla su `slug` (`/talks/#<slug>`).
 - `EgressLab` funciona sin JavaScript (radios + `:has()`). Mantenlo así.
 - El mapa y la lista de charlas se enlazan por `data-country="<ISO alpha-2>"`; el script está en
-  `TalksSheet`.
+  `TalksSheet`. Una charla ilumina solo su fila y su país; un país ilumina todas sus charlas.
 
 ## 3. CSS
 
@@ -154,10 +156,11 @@ Todo token de color existe en `:root` (claro) **y** en `html.dark`.
 escribirla: redacta para quien visita la página y no copies ni parafrasees el pedido.
 
 - `site.ts`: `siteConfig` y `ui`.
-- `credentials.ts`: certificaciones y contribuciones a open source, visibles en "Sobre mí". No publiques totales ni años de
+- `credentials.ts`: certificaciones, visibles en "Sobre mí". No publiques totales ni años de
   experiencia.
-- `labs.ts`: cada laboratorio es un caso (`sections`). Cuando su artículo se publica, `sections` queda en la
-  pregunta y lo que pasó; el resto lo cuenta el artículo. `talk` y `post` lo enlazan con su charla y su
+- `labs.ts`: la ficha de cada laboratorio (título, resumen, fechas, temas). Su historia completa va en
+  `src/content/labs/<slug>/{es,en}.md`: la pregunta, qué se armó, qué pasó, qué salió mal y qué no resuelve. Si tiene
+  artículo, la página cuenta cómo se armó y enlaza al artículo para la explicación. `talk` y `post` lo enlazan con su charla y su
   artículo (este, solo si está publicado). `links` es para un repositorio público.
 - `evidence.ts`: la evidencia de cada laboratorio, por `slug`, copiada de la fuente real.
 - `talks.ts`: la página muestra **solo título, evento, lugar y tags**. No agregues descripciones.
@@ -174,8 +177,9 @@ frontmatter lo valida `src/content.config.ts`.
 
 - `draft: true` lo muestra solo en `npm run dev`. Aun así, lo que subes a este repo es público.
 - Escribe siempre los dos idiomas con el mismo `<slug>`.
-- `validated` dice dónde y con qué versiones se probó.
-- Estructura: el problema, lo que se probó con su evidencia, lo que **no** resuelve y qué hacer.
+- `validated` dice dónde y con qué versiones se probó. Si el artículo explica un tema y no probó nada, se omite.
+- Estructura si cuenta una prueba: el problema, lo que se probó con su evidencia, lo que **no** resuelve y qué hacer.
+  Si enseña un tema: qué es, para qué sirve, un ejemplo y cuándo no usarlo, con sus fuentes.
 - Al publicar: actualiza `date`, quita `draft` en los dos archivos y crea su imagen para redes con
   `node scripts/og.mjs <slug>` (con `npm run dev` corriendo). Sin imagen propia, usa `og.png`.
 

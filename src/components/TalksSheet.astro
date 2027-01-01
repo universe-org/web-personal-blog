@@ -29,14 +29,16 @@ const k = ui[lang].talks;
 
 <script>
   // The map and the list do not know each other: both mark their elements with
-  // data-country, and this links them on hover, focus, or tap.
+  // data-country, and this links them on hover, focus, or tap. A talk lights itself and
+  // its country, not the other talks given there; a country lights all of its talks.
   const nodes = document.querySelectorAll<HTMLElement | SVGElement>("[data-country]");
-  const light = (cc: string | null) => nodes.forEach(n => {
-    const on = cc !== null && n.dataset.country === cc;
-    n.classList.toggle(n.tagName === "LI" ? "is-linked" : "is-active", on);
+  const light = (from: HTMLElement | SVGElement | null) => nodes.forEach(n => {
+    const talk = n.tagName === "LI";
+    const on = from !== null && n.dataset.country === from.dataset.country && (!talk || from.tagName !== "LI" || n === from);
+    n.classList.toggle(talk ? "is-linked" : "is-active", on);
   });
   nodes.forEach(n => {
-    const on = () => light(n.dataset.country ?? null);
+    const on = () => light(n);
     n.addEventListener("mouseenter", on);
     n.addEventListener("focusin", on);
     n.addEventListener("click", on);

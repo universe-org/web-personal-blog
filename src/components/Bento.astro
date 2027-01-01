@@ -40,7 +40,7 @@ const near = shapes.filter(c => !visited.includes(c) && c.box[0] < x2 && c.box[2
       <div class="art"><TileArt name={p.slug} /></div>
       <div>
         <p class="kind">{ui[lang].labs.one}</p>
-        <h3><a href={`/${lang}/labs/#${p.slug}`}>{p.title[lang]}</a></h3>
+        <h3><a href={`/${lang}/labs/${p.slug}/`}>{p.title[lang]}</a></h3>
       </div>
     </article>
   ))}

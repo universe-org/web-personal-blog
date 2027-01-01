@@ -1,0 +1,57 @@
+---
+// The page of one lab: its card and its proof at the top, the full story below.
+import { getEntry, render } from "astro:content";
+import CaseEvidence from "./CaseEvidence.astro";
+import LabMeta from "./LabMeta.astro";
+import Prose from "./Prose.astro";
+import TopicIcon from "./TopicIcon.astro";
+import ClosingCta from "./ClosingCta.astro";
+import { ui } from "../data/site";
+import { topics } from "../data/topics";
+import type { Lab } from "../data/labs";
+
+interface Props { lang: "en" | "es"; lab: Lab }
+const { lang, lab } = Astro.props;
+const l = ui[lang].labs;
+const story = await getEntry("labs", `${lab.slug}/${lang}`);
+if (!story) throw new Error(`Missing src/content/labs/${lab.slug}/${lang}.md`);
+const { Content, headings } = await render(story);
+---
+<article>
+  <div class="top">
+    <header>
+      <a href={`/${lang}/labs/`} class="back">{l.back}</a>
+      <h1>{lab.title[lang]}</h1>
+      <p class="lede">{lab.excerpt[lang]}</p>
+      <LabMeta lang={lang} lab={lab} />
+      <dl>
+        {[[l.when, lab.when], [l.where, lab.where], [l.state, lab.state]].map(([k, v]) => (
+          <div><dt>{k}</dt><dd>{(v as Lab["when"])[lang]}</dd></div>
+        ))}
+      </dl>
+    </header>
+    <CaseEvidence lang={lang} slug={lab.slug} />
+  </div>
+
+  <Prose lang={lang} headings={headings}>
+    <Content />
+    <nav class="topics" aria-label={ui[lang].topics.heading}>
+      {lab.topics.map(id => <a href={`/${lang}/topics/${id}/`} class="btn btn-small"><TopicIcon topic={id} />{topics[id].name[lang]}</a>)}
+    </nav>
+    <div class="tags" translate="no">{lab.tags.map(t => <span class="tag">{t}</span>)}</div>
+  </Prose>
+</article>
+
+<ClosingCta lang={lang} title={ui[lang].home.closingTitle} text={ui[lang].home.closingText} />
+
+<style>
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem 4rem; align-items: start; }
+  h1 { margin-top: 1.25rem; font-size: clamp(2.125rem, 4.2vw, 3.25rem); }
+  dl { margin-top: 2rem; border-bottom: 1px solid var(--rule-2); }
+  dl div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--rule-2); font-size: 0.9375rem; line-height: 1.5; }
+  dt { color: var(--text-3); }
+  .topics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 2.5rem 0 1rem; }
+  .topics a { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .tags { margin-top: 1.25rem; }
+  @media (max-width: 860px) { .top { grid-template-columns: minmax(0, 1fr); } }
+</style>
