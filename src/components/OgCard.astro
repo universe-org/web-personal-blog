@@ -1,0 +1,47 @@
+---
+// The image an article shows when its link is shared. Only `npm run dev` serves it:
+// scripts/og.mjs photographs it into public/og/.
+import TileArt from "./TileArt.astro";
+import { siteConfig } from "../data/site";
+import { topics } from "../data/topics";
+import type { Lang, Post } from "../data/posts";
+
+interface Props { lang: Lang; post: Post }
+const { lang, post } = Astro.props;
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="UTF-8" />
+  <title>{post.data.title}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="words">
+    <p class="brand">{siteConfig.name}</p>
+    <h1 class:list={{ long: post.data.title.length > 48 }}>{post.data.title}</h1>
+    <p>{post.data.topics.slice(0, 3).map(id => topics[id].name[lang]).join(", ")}</p>
+  </div>
+  {post.data.lab && <div class="art"><TileArt name={post.data.lab} /></div>}
+</body>
+</html>
+
+<style is:global>
+  /* The dark theme of Base.astro: the card has no theme switch. */
+  :root {
+    --bg: #0a0a0f; --text: #f4f4f8; --text-2: #a9a9bb; --text-3: #8888a0; --rule: #33334a;
+    --accent: #26d7c4; --bad: #ff6cc4; --font-sans: "Sora", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    display: flex; align-items: center; gap: 48px; width: 1200px; height: 630px; padding: 64px; overflow: hidden;
+    background: radial-gradient(760px 520px at 92% 4%, rgba(237, 43, 165, 0.26), transparent 70%), radial-gradient(700px 560px at 70% 100%, rgba(142, 95, 211, 0.18), transparent 70%), var(--bg);
+    color: var(--text-2); font: 400 26px/1.4 var(--font-sans);
+  }
+  .words { flex: 1; display: flex; flex-direction: column; align-self: stretch; }
+  .brand { color: var(--text); font-weight: 700; letter-spacing: -0.02em; }
+  h1 { margin: auto 0; color: var(--text); font-size: 72px; font-weight: 800; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+  h1.long { font-size: 58px; }
+  .art { flex: none; width: 460px; }
+  astro-dev-toolbar { display: none; }
+</style>

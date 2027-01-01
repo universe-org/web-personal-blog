@@ -6,7 +6,7 @@ import { topics, topicIds, topicContent, type TopicId } from "../data/topics";
 
 interface Props { lang: "en" | "es"; topic: TopicId }
 const { lang, topic } = Astro.props;
-const t = ui[lang], { posts, projects, talks, certs } = await topicContent(topic, lang);
+const t = ui[lang], { posts, labs, talks, certs } = await topicContent(topic, lang);
 ---
 <header class="scene-head">
   <a href={`/${lang}/`} class="back">{t.topics.back}</a>
@@ -22,14 +22,14 @@ const t = ui[lang], { posts, projects, talks, certs } = await topicContent(topic
   </section>
 )}
 
-{projects.length > 0 && (
+{labs.length > 0 && (
   <section>
-    <h2>{t.work.heading}</h2>
+    <h2>{t.labs.heading}</h2>
     <ul class="rows">
-      {projects.map(p => (
+      {labs.map(p => (
         <li>
-          <h3><a href={`/${lang}/portfolio/#${p.slug}`}>{p.title[lang]}</a></h3>
-          <p>{t.work.kinds[p.kind]}</p>
+          <h3><a href={`/${lang}/labs/#${p.slug}`}>{p.title[lang]}</a></h3>
+          <p translate="no">{p.tags.join(", ")}</p>
         </li>
       ))}
     </ul>

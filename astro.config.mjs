@@ -10,6 +10,8 @@ export default defineConfig({
     // Pages removed in the redesign; old links land somewhere useful.
     "/en/resume": "/en/contact/",
     "/es/resume": "/es/contact/",
+    "/en/portfolio": "/en/labs/",
+    "/es/portfolio": "/es/labs/",
     "/blog/devsecops-github-actions": "/es/blog/",
   },
   markdown: {

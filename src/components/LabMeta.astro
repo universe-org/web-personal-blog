@@ -1,0 +1,23 @@
+---
+// Where else a lab can be seen: its article once published, its talk, its public repository.
+import { ui } from "../data/site";
+import { talks } from "../data/talks";
+import { getPosts, postSlug } from "../data/posts";
+import type { Lab } from "../data/labs";
+
+interface Props { lang: "en" | "es"; lab: Lab }
+const { lang, lab } = Astro.props;
+const l = ui[lang].labs;
+const talk = talks.find(t => t.slug === lab.talk);
+const published = (await getPosts(lang)).some(p => postSlug(p) === lab.post);
+---
+<p>
+  {published && <a href={`/${lang}/blog/${lab.post}/`}>{l.article}</a>}
+  {talk && <a href={`/${lang}/talks/#${talk.slug}`}>{l.talk}: {talk.event}</a>}
+  {lab.links?.map(x => <a href={x.url} rel="noopener">{x.label[lang]}</a>)}
+</p>
+
+<style>
+  p { display: flex; flex-wrap: wrap; gap: 0.375rem 1.25rem; margin-top: 0.75rem; font-size: 0.9375rem; }
+  @media (max-width: 700px) { p { row-gap: 0; } a { padding-block: 0.625rem; } }
+</style>

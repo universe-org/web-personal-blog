@@ -1,4 +1,4 @@
-// Projects header: what an application stands on, one plate per layer.
+// Labs header: what an application stands on, one plate per layer.
 import { stage, label, clamp, css, mix, prism, TAU } from "./scene";
 import { WHITE, block, dot as spot, iso, line as stroke, plate, poly as shape, type Project } from "./iso";
 

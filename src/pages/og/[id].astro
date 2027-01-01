@@ -1,0 +1,14 @@
+---
+import OgCard from "../../components/OgCard.astro";
+import { getPosts, type Lang } from "../../data/posts";
+
+// Nothing in the published site: see scripts/og.mjs.
+export async function getStaticPaths() {
+  if (!import.meta.env.DEV) return [];
+  const langs: Lang[] = ["en", "es"];
+  return (await Promise.all(langs.map(async lang =>
+    (await getPosts(lang)).map(post => ({ params: { id: post.id.replace("/", "-") }, props: { lang, post } }))))).flat();
+}
+const { lang, post } = Astro.props;
+---
+<OgCard lang={lang} post={post} />

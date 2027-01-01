@@ -1,9 +1,9 @@
 // src/data/topics.ts
 // The planets of the home page. Each one opens /{lang}/topics/<id>/ with what the
-// site has on that topic. Articles, projects, and talks declare their own topics;
+// site has on that topic. Articles, labs, and talks declare their own topics;
 // certifications are listed here. A topic with nothing to show does not go in.
 import { getPosts, type Lang } from "./posts";
-import { projects } from "./projects";
+import { labs } from "./labs";
 import { talksSorted } from "./talks";
 
 export const topicIds = ["security", "cloud", "platforms", "automation", "observability", "ai-agents", "kubernetes"] as const;
@@ -79,7 +79,7 @@ export const topics: Record<TopicId, Topic> = {
 export async function topicContent(id: TopicId, lang: Lang) {
   return {
     posts: (await getPosts(lang)).filter(p => p.data.topics.includes(id)),
-    projects: projects.filter(p => p.topics.includes(id)),
+    labs: labs.filter(p => p.topics.includes(id)),
     talks: talksSorted.filter(t => t.topics.includes(id)),
     certs: topics[id].certs ?? [],
   };

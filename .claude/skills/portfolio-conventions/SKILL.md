@@ -22,6 +22,11 @@ es lo que convence. Consecuencias:
 pie, pestañas, RSS e imagen para redes. El inicio dice de qué trata el blog, sin "Soy David…" ni
 cargo. Quién lo escribe se cuenta solo en "Sobre mí" y "Hablemos".
 
+**Hay artículos y laboratorios, no proyectos** (decisión de David). Un laboratorio es un entorno que se
+arma para responder una pregunta; un artículo cuenta lo que pasó. No hay sección de proyectos: si un texto
+menciona uno, enlaza a su repositorio de GitHub, solo si es público. Las contribuciones a código abierto
+van en "Sobre mí".
+
 **No todo es Kubernetes.** Es un tema más, junto a seguridad, nube, plataformas, automatización,
 observabilidad y agentes de IA. No lo pongas en titulares generales.
 
@@ -32,8 +37,8 @@ El repo es **público**: vale para el código, los datos y los commits, no solo 
 - Nada de historial laboral, CV, empleadores ni nombres de clientes. Quien lo quiera lo pide en
   "Hablemos". No vuelvas a crear una página de trayectoria.
 - Nada interno de clientes: recursos, datos, capturas.
-- Nada de placeholders (`[REPLACE]`), proyectos de ejemplo ni artículos "próximamente".
-- Un proyecto se publica solo si se puede mostrar o verificar. Si el repo es privado, no lleva link.
+- Nada de placeholders (`[REPLACE]`), ejemplos de relleno ni artículos "próximamente".
+- Un laboratorio se publica solo si se puede mostrar o verificar. Si el repo es privado, no lleva link ni aviso.
 - Los resultados de laboratorio (`egressLab.ts`, artículos) salen de evidencia real. Si un dato
   viene de otra fuente que la captura, se dice.
 
@@ -49,10 +54,11 @@ pueden divergir.
 | `/{lang}/blog/` | `NotesSheet` (con `PostList`) |
 | `/{lang}/blog/<slug>/` | `ArticleSheet` (con `EgressLab` si el artículo lleva `lab: egress`) |
 | `/{lang}/talks/` | `TalksSheet` (con `TalksMap`) |
-| `/{lang}/portfolio/` | `WorkSheet` (con `Scene` "layers", `CaseEvidence`, `ProjectMeta`) |
-| `/{lang}/about/` | `AboutSheet` ("Sobre mí", con las certificaciones) |
+| `/{lang}/labs/` | `LabsSheet` (con `Scene` "layers", `CaseEvidence`, `LabMeta`) |
+| `/{lang}/about/` | `AboutSheet` ("Sobre mí", con open source y certificaciones) |
 | `/{lang}/topics/<id>/` | `TopicSheet` (con `Scene` "topic", `PostList`) |
 | `/{lang}/contact/` | `ContactSheet` ("Hablemos") |
+| `/og/<slug>-<lang>/` | `OgCard`, solo en `npm run dev` |
 | `/{lang}/rss.xml`, `/sitemap.xml` | `src/data/feeds.ts` |
 
 - Página nueva = dos wrappers + un componente + una entrada en `navItems` de `Base.astro` + su
@@ -62,7 +68,7 @@ pueden divergir.
 - Las URLs retiradas se redirigen en `astro.config.mjs` (`redirects`), no se dejan en 404.
 - El menú no lleva "Inicio": para eso está el logo. "Artículos", el RSS del pie y `/blog/` en el
   sitemap aparecen solos cuando hay un artículo publicado. En `npm run dev` los borradores cuentan.
-- Cada proyecto tiene como ancla su `slug` (`/portfolio/#<slug>`) y cada charla el suyo.
+- Cada laboratorio tiene como ancla su `slug` (`/labs/#<slug>`) y cada charla el suyo.
 - `EgressLab` funciona sin JavaScript (radios + `:has()`). Mantenlo así.
 - El mapa y la lista de charlas se enlazan por `data-country="<ISO alpha-2>"`; el script está en
   `TalksSheet`.
@@ -106,7 +112,7 @@ Sin puntos medios ("A · B") en los textos visibles ni en los títulos de pesta�
 Todo token de color existe en `:root` (claro) **y** en `html.dark`.
 
 - La portada es el universo de temas, no los laboratorios: debajo, `Bento.astro` enlaza el último
-  artículo, los proyectos y las charlas en tarjetas de distinto tamaño. La evidencia de cada caso vive en Proyectos y en los artículos.
+  artículo, los laboratorios y las charlas en tarjetas de distinto tamaño. La evidencia de cada caso vive en Laboratorios y en los artículos.
 - `Scene.astro` es el marco de las escenas (canvas 2D, sin librerías). `src/scripts/scene.ts` pone
   tamaño, paleta por tema y pausa; `universe.ts`, `topic.ts` y `layers.ts` dibujan. Se detienen fuera de
   pantalla, con el botón y con `prefers-reduced-motion`: mantén las tres.
@@ -115,10 +121,11 @@ Todo token de color existe en `:root` (claro) **y** en `html.dark`.
   nombre toque a otro, a la galaxia o al texto. Si cambias un lugar, un nombre o un tamaño, mide una vuelta
   entera en varios anchos, en ES y EN.
 - **El centro es el blog** (`galaxy.ts`): una galaxia que enlaza a Artículos, con una estrella por cada artículo,
-  proyecto y charla, del color de su primer tema. Todo lo que aparece en el universo significa algo.
+  laboratorio y charla, del color de su primer tema. Todo lo que aparece en el universo significa algo.
 - David descartó los planetas realistas y los mundos grandes con figuras geométricas: los planetas son pequeños y van en órbita.
 - El último artículo es la tarjeta grande del bento; si hay más, van en la lista de abajo. Cada dibujo de
   `TileArt.astro` explica su publicación: una nueva lleva el suyo o va sin dibujo, nunca uno de adorno.
+  En celular los laboratorios van sin dibujo y el resumen del artículo se corta en tres líneas: así la Bitácora no se hace eterna.
 - Cada planeta es un enlace real (`<a>`) que `universe.ts` mueve sobre su dibujo: funciona con mouse,
   teclado, toque y sin JavaScript. Al apuntarlo, el universo se detiene.
 - A los temas también se llega desde "Temas" en la barra (un `<details>`, funciona sin JavaScript), desde el
@@ -127,7 +134,7 @@ Todo token de color existe en `:root` (claro) **y** en `html.dark`.
   `planets.ts`, su ícono en `TopicIcon.astro`, su figura en `scripts/figures/<id>.ts` y su id en `content.config.ts`. No agregues un tema sin contenido que mostrar.
 - Los planetas viven solo en el inicio. La página de un tema muestra una **figura propia de ese tema**
   (escudo, nube, plantilla, engranajes, paneles, robot, barco). Cada figura se carga solo en su página, cabe
-  en unas 11 unidades y se dibuja con las piezas de `iso.ts`, que también usan las capas de Proyectos.
+  en unas 11 unidades y se dibuja con las piezas de `iso.ts`, que también usan las capas de Laboratorios.
 - Usa `clear()` para que nada quede detrás del texto: una estrella entre dos palabras parece un punto.
 - Una sección a todo el ancho usa `100cqw` (el `body` es el contenedor), nunca `100vw`.
 - El halo es un `background` del `body`. No lo pases a un elemento posicionado: así generó 260 px
@@ -147,15 +154,15 @@ Todo token de color existe en `:root` (claro) **y** en `html.dark`.
 escribirla: redacta para quien visita la página y no copies ni parafrasees el pedido.
 
 - `site.ts`: `siteConfig` y `ui`.
-- `credentials.ts`: certificaciones, visibles en "Sobre mí". No publiques totales ni años de
+- `credentials.ts`: certificaciones y contribuciones a open source, visibles en "Sobre mí". No publiques totales ni años de
   experiencia.
-- `projects.ts`: cada proyecto es un caso (`sections`). El inicio solo muestra título y
-  tipo. `talk` y `post` lo enlazan con su
-  charla y su artículo (este, solo si está publicado). Sin `links`, dice que el repo es privado.
-- `evidence.ts`: la evidencia de cada proyecto, por `slug`, copiada de la fuente real.
+- `labs.ts`: cada laboratorio es un caso (`sections`). Cuando su artículo se publica, `sections` queda en la
+  pregunta y lo que pasó; el resto lo cuenta el artículo. `talk` y `post` lo enlazan con su charla y su
+  artículo (este, solo si está publicado). `links` es para un repositorio público.
+- `evidence.ts`: la evidencia de cada laboratorio, por `slug`, copiada de la fuente real.
 - `talks.ts`: la página muestra **solo título, evento, lugar y tags**. No agregues descripciones.
   `date` solo ordena la lista y no se muestra.
-- `topics.ts`: los siete temas. Artículos, proyectos y charlas declaran los suyos en `topics`.
+- `topics.ts`: los siete temas. Artículos, laboratorios y charlas declaran los suyos en `topics`.
 - `egressLab.ts`: veredictos reales del laboratorio.
 - `worldMap.ts`: **generado**, no lo edites. Se regenera con `scripts/generate-world-map.mjs`; sus
   dependencias se instalan con `npm i --no-save world-atlas topojson-client d3-geo i18n-iso-countries`.
@@ -169,7 +176,8 @@ frontmatter lo valida `src/content.config.ts`.
 - Escribe siempre los dos idiomas con el mismo `<slug>`.
 - `validated` dice dónde y con qué versiones se probó.
 - Estructura: el problema, lo que se probó con su evidencia, lo que **no** resuelve y qué hacer.
-- Al publicar: actualiza `date` y quita `draft` en los dos archivos.
+- Al publicar: actualiza `date`, quita `draft` en los dos archivos y crea su imagen para redes con
+  `node scripts/og.mjs <slug>` (con `npm run dev` corriendo). Sin imagen propia, usa `og.png`.
 
 ## 7. Build y deploy
 

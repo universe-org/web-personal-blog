@@ -1,6 +1,6 @@
 # devopsuniverse.cloud
 
-DevOps Universe, el blog de David Aguirre: artículos, charlas y proyectos de seguridad, nube y
+DevOps Universe, el blog de David Aguirre: artículos, laboratorios y charlas de seguridad, nube y
 plataformas. Estático, en español e inglés, hecho con [Astro](https://astro.build).
 
 ## Desarrollo
@@ -20,10 +20,11 @@ npm run preview
 |---|---|
 | Textos de interfaz (EN/ES), email y redes | `src/data/site.ts` |
 | Charlas | `src/data/talks.ts` |
-| Proyectos, contados como casos | `src/data/projects.ts` |
-| Evidencia de cada proyecto | `src/data/evidence.ts` |
-| Certificaciones | `src/data/credentials.ts` |
+| Laboratorios | `src/data/labs.ts` |
+| Evidencia de cada laboratorio | `src/data/evidence.ts` |
+| Certificaciones y open source | `src/data/credentials.ts` |
 | Un artículo | `src/content/posts/<slug>/{es,en}.md` |
+| Imagen de un artículo para redes | `node scripts/og.mjs <slug>`, con `npm run dev` corriendo |
 | Colores, tipografía, barra y pie | `src/layouts/Base.astro` |
 
 Las reglas de diseño y de contenido están en

@@ -1,5 +1,5 @@
 ---
-// The proof of a project: a policy and its log, a form and its result, or a diff.
+// The proof of a lab: a policy and its log, or a form and its result.
 import { evidence } from "../data/evidence";
 
 interface Props { lang: "en" | "es"; slug: string }
@@ -39,14 +39,6 @@ const e = evidence[slug];
           <ul class="output">{e.output.map(o => <li>{o[lang]}</li>)}</ul>
         </>
       )}
-
-      {e.type === "diff" && (
-        <ul class="diff">
-          {e.lines.map(l => (
-            <li class={l.op === "+" ? "is-ok" : "is-bad"}><code>{l.op}</code><code translate="no">{l.text}</code></li>
-          ))}
-        </ul>
-      )}
     </div>
     <figcaption>
       <p>{e.caption[lang]}</p>
@@ -77,10 +69,6 @@ const e = evidence[slug];
   .output { display: grid; gap: 0.5rem; margin-top: 0.75rem; padding-left: 1.125rem; list-style: disc; }
   .output li { font-size: 0.875rem; line-height: 1.5; color: var(--text-2); }
   .output li::marker { color: var(--accent); }
-
-  .diff { margin-top: 0.875rem; }
-  .diff li { display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: 0.25rem; padding: 0.25rem 0; }
-  .diff code { overflow-wrap: anywhere; }
 
   figcaption { margin-top: 0.75rem; }
   figcaption p { font-size: 0.8125rem; line-height: 1.5; color: var(--text-3); }

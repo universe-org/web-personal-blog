@@ -1,26 +1,25 @@
 ---
 import Scene from "./Scene.astro";
 import CaseEvidence from "./CaseEvidence.astro";
-import ProjectMeta from "./ProjectMeta.astro";
+import LabMeta from "./LabMeta.astro";
 import ClosingCta from "./ClosingCta.astro";
 import { ui } from "../data/site";
-import { projects } from "../data/projects";
+import { labs } from "../data/labs";
 interface Props { lang: "en" | "es" }
 const { lang } = Astro.props;
-const w = ui[lang].work;
+const l = ui[lang].labs;
 ---
 <header class="scene-head">
-  <h1>{w.heading}</h1>
-  <p class="lede">{w.lede}</p>
-  <Scene lang={lang} name="layers" labels={w.layers} />
+  <h1>{l.heading}</h1>
+  <p class="lede">{l.lede}</p>
+  <Scene lang={lang} name="layers" labels={l.layers} />
 </header>
 
-{projects.map(p => (
+{labs.map(p => (
   <article id={p.slug}>
     <header>
       <h2>{p.title[lang]}</h2>
-      <p class="kind">{w.kinds[p.kind]}{!p.links && `. ${w.privateRepo}`}</p>
-      <ProjectMeta lang={lang} project={p} />
+      <LabMeta lang={lang} lab={p} />
     </header>
     <div class="story">
       {p.sections.map(s => (
@@ -53,7 +52,6 @@ const w = ui[lang].work;
   }
   article > header { grid-column: 1 / -1; }
   h2 { max-width: 24ch; }
-  .kind { margin: 0.75rem 0 0.5rem; font-size: 0.9375rem; color: var(--text-3); }
   .story { display: grid; gap: 1.75rem; }
   .story p { margin-top: 0.5rem; max-width: 58ch; }
   .proof { position: sticky; top: 5.5rem; }

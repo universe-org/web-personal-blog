@@ -1,6 +1,6 @@
 // src/data/evidence.ts
-// The proof shown next to each project, keyed by project slug. Everything here is
-// copied from a real source (a capture, a policy, a form, a diff). If one line
+// The proof shown next to each lab, keyed by lab slug. Everything here is
+// copied from a real source (a capture, a policy, a form). If one line
 // comes from a different source than the rest, it says so. Do not tidy it up.
 
 type Text = Record<"en" | "es", string>;
@@ -14,8 +14,7 @@ export interface LogLine {
 
 export type Evidence =
   | { type: "policy"; title: Text; code: string; logTitle: Text; log: { when: Text; lines: LogLine[] }[]; caption: Text; note: Text }
-  | { type: "form"; title: Text; fields: Text[]; outputTitle: Text; output: Text[]; caption: Text }
-  | { type: "diff"; title: Text; lines: { op: "-" | "+"; text: string }[]; caption: Text };
+  | { type: "form"; title: Text; fields: Text[]; outputTitle: Text; output: Text[]; caption: Text };
 
 const denied: Text = { en: "DROPPED POLICY_DENIED", es: "DROPPED POLICY_DENIED" };
 
@@ -85,19 +84,5 @@ spec:
       { en: "The same alerts every service gets", es: "Las alertas comunes a todos los servicios" },
     ],
     caption: { en: "Fields and results of the KCD Lima 2026 demo.", es: "Campos y resultados de la demo de KCD Lima 2026." },
-  },
-  "opentelemetry-es": {
-    type: "diff",
-    title: { en: "The fix, in PR #8337", es: "La corrección, en el PR #8337" },
-    lines: [
-      { op: "-", text: "Si eliges usar Helm, puedes usar [las charts de Helm para OpenTelemetry]" },
-      { op: "-", text: "(<https://github.com/open-telemetry/opentelemetry-helm-charts>) para gestionar" },
-      { op: "+", text: "Si eliges usar Helm, puedes usar" },
-      { op: "+", text: "[las charts de Helm para OpenTelemetry](https://github.com/open-telemetry/opentelemetry-helm-charts)" },
-    ],
-    caption: {
-      en: "Excerpt from the diff. The link was split in two and didn’t work as a link.",
-      es: "Extracto del diff. El enlace estaba partido en dos y no funcionaba como enlace.",
-    },
   },
 };

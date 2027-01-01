@@ -8,8 +8,8 @@ export const siteConfig = {
     es: "Blog de seguridad, nube y plataformas",
   },
   description: {
-    en: "A blog about security, cloud, platforms, and automation, with lab tests, talks, and projects.",
-    es: "Blog de seguridad, nube, plataformas y automatización, con pruebas de laboratorio, charlas y proyectos.",
+    en: "A blog about security, cloud, platforms, and automation, with articles, labs, and talks.",
+    es: "Blog de seguridad, nube, plataformas y automatización, con artículos, laboratorios y charlas.",
   },
   url: "https://www.devopsuniverse.cloud",
   email: "davidrolandoaguirre@gmail.com",
@@ -21,7 +21,7 @@ export const siteConfig = {
 
 export const ui = {
   en: {
-    nav: { home: "Home", work: "Projects", talks: "Talks", blog: "Articles", about: "About", contact: "Let’s talk" },
+    nav: { home: "Home", labs: "Labs", talks: "Talks", blog: "Articles", about: "About", contact: "Let’s talk" },
     common: {
       skip: "Skip to content",
       theme: "Toggle color theme",
@@ -33,19 +33,19 @@ export const ui = {
     },
     home: {
       headline: "A universe to explore.",
-      lede: "DevOps Universe is a blog about security, cloud, platforms, and automation: lab tests, talks, and projects, with what worked and what didn’t.",
+      lede: "DevOps Universe is a blog about security, cloud, platforms, and automation: things I tried, in labs and on stage, with what worked and what didn’t.",
       pickWorld: "Each star is something published.",
       latest: "Latest",
       published: "Logbook",
-      ctaWork: "See the projects",
+      ctaLabs: "See the labs",
       ctaTalks: "See the talks",
       ctaBlog: "Read the articles",
-      allWork: "See the projects in detail",
+      allLabs: "All the labs",
       allTalks: "See the talks on the map",
       latestTitle: "Recent articles",
       allPosts: "All articles",
       closingTitle: "Tried something similar?",
-      closingText: "Tell me how it went, or ask me about any of these projects.",
+      closingText: "Tell me how it went, or ask me about any of these labs.",
     },
     topics: { heading: "Topics", more: "More topics", back: "Back to the universe" },
     lab: {
@@ -58,13 +58,12 @@ export const ui = {
       note: "Hubble captures, Sept 4, 2026. Cilium 1.20.1 on kind.",
       testNote: "* From the connectivity test; that flow is not in the capture.",
     },
-    work: {
-      heading: "Projects",
-      lede: "Work on the layers an application stands on, including what went wrong.",
+    labs: {
+      heading: "Labs",
+      lede: "Environments I set up to answer a question, including what went wrong.",
+      one: "Lab",
       layers: ["Cloud", "Network security", "Kubernetes", "Internal platform", "Applications"],
-      kinds: { lab: "Lab", demo: "Demo", oss: "Open source" },
       talk: "Talk", article: "Read the article",
-      privateRepo: "The repository is private.",
     },
     talks: {
       heading: "Talks",
@@ -77,7 +76,7 @@ export const ui = {
     },
     blog: {
       heading: "Articles",
-      lede: "What I test in my lab: how I did it, what happened, and what it didn’t solve.",
+      lede: "What I tried, what happened, and what it didn’t solve.",
       empty: "No articles published yet.",
       minRead: "min read",
       published: "Published", reading: "Reading time", level: "Level", validated: "Validated",
@@ -103,8 +102,9 @@ export const ui = {
       text: [
         "I work with Kubernetes, cloud, and automation. What interests me most is what happens between a commit and production: who has access, what gets checked, and where each application can connect.",
         "I like to test things before I recommend them. At KCD Buenos Aires 2026 I ran a live Cilium lab that limits which sites a program can call. At KCD Lima 2026 I showed a developer portal I built with Backstage. I also spoke at GitHub Community Day Lima.",
-        "In open source, I help translate the OpenTelemetry docs into Spanish.",
       ],
+      ossTitle: "Open source",
+      ossText: "I help translate the docs of OpenTelemetry, a project for collecting metrics, logs, and traces, into Spanish.",
       certsTitle: "Certifications",
       certsText: "I’m a Kubestronaut: I passed all five Kubernetes exams from the CNCF, the foundation behind the project.",
       cvTitle: "Need my résumé?",
@@ -112,7 +112,7 @@ export const ui = {
     },
   },
   es: {
-    nav: { home: "Inicio", work: "Proyectos", talks: "Charlas", blog: "Artículos", about: "Sobre mí", contact: "Hablemos" },
+    nav: { home: "Inicio", labs: "Laboratorios", talks: "Charlas", blog: "Artículos", about: "Sobre mí", contact: "Hablemos" },
     common: {
       skip: "Saltar al contenido",
       theme: "Cambiar tema de color",
@@ -124,19 +124,19 @@ export const ui = {
     },
     home: {
       headline: "Un universo por explorar.",
-      lede: "DevOps Universe es un blog sobre seguridad, nube, plataformas y automatización: pruebas de laboratorio, charlas y proyectos, con lo que funcionó y lo que no.",
+      lede: "DevOps Universe es un blog sobre seguridad, nube, plataformas y automatización: cosas que probé, en laboratorios y en charlas, con lo que funcionó y lo que no.",
       pickWorld: "Cada estrella es algo publicado.",
       latest: "Lo más reciente",
       published: "Bitácora",
-      ctaWork: "Ver los proyectos",
+      ctaLabs: "Ver los laboratorios",
       ctaTalks: "Ver las charlas",
       ctaBlog: "Leer los artículos",
-      allWork: "Ver los proyectos en detalle",
+      allLabs: "Todos los laboratorios",
       allTalks: "Ver las charlas en el mapa",
       latestTitle: "Artículos recientes",
       allPosts: "Todos los artículos",
       closingTitle: "¿Probaste algo parecido?",
-      closingText: "Cuéntame cómo te fue, o pregúntame por cualquiera de estos proyectos.",
+      closingText: "Cuéntame cómo te fue, o pregúntame por cualquiera de estos laboratorios.",
     },
     topics: { heading: "Temas", more: "Más temas", back: "Volver al universo" },
     lab: {
@@ -149,13 +149,12 @@ export const ui = {
       note: "Capturas de Hubble, 4 de septiembre de 2026. Cilium 1.20.1 sobre kind.",
       testNote: "* Resultado de la prueba de conectividad; ese flujo no está en la captura.",
     },
-    work: {
-      heading: "Proyectos",
-      lede: "Trabajos en las capas que sostienen una aplicación, con lo que salió mal incluido.",
+    labs: {
+      heading: "Laboratorios",
+      lede: "Entornos que armo para responder una pregunta, con lo que salió mal incluido.",
+      one: "Laboratorio",
       layers: ["Nube", "Redes y seguridad", "Kubernetes", "Plataforma interna", "Aplicaciones"],
-      kinds: { lab: "Laboratorio", demo: "Demo", oss: "Open source" },
       talk: "Charla", article: "Leer el artículo",
-      privateRepo: "El repositorio es privado.",
     },
     talks: {
       heading: "Charlas",
@@ -168,7 +167,7 @@ export const ui = {
     },
     blog: {
       heading: "Artículos",
-      lede: "Lo que pruebo en mi laboratorio: cómo lo hice, qué pasó y qué quedó sin resolver.",
+      lede: "Qué probé, qué pasó y qué quedó sin resolver.",
       empty: "Todavía no hay artículos publicados.",
       minRead: "min de lectura",
       published: "Publicado", reading: "Lectura", level: "Nivel", validated: "Validación",
@@ -194,8 +193,9 @@ export const ui = {
       text: [
         "Trabajo con Kubernetes, nube y automatización. Me interesa sobre todo lo que pasa entre un commit y producción: quién tiene acceso, qué se revisa y a dónde puede conectarse cada aplicación.",
         "Me gusta probar las cosas antes de recomendarlas. En KCD Buenos Aires 2026 mostré en vivo un laboratorio con Cilium que limita a qué sitios puede llamar un programa. En KCD Lima 2026 enseñé un portal de desarrollador que construí con Backstage. También di una charla en el GitHub Community Day Lima.",
-        "En open source, ayudo a traducir al español la documentación de OpenTelemetry.",
       ],
+      ossTitle: "Open source",
+      ossText: "Ayudo a traducir al español la documentación de OpenTelemetry, un proyecto para recoger métricas, registros y trazas.",
       certsTitle: "Certificaciones",
       certsText: "Soy Kubestronaut: aprobé los cinco exámenes de Kubernetes de la CNCF, la fundación que mantiene el proyecto.",
       cvTitle: "¿Necesitas mi CV?",

@@ -23,7 +23,7 @@ export async function sitemap() {
   const posts = (await getPosts("en")).map(p => `blog/${postSlug(p)}/`);
   // The articles index stays out until there is something in it.
   const blog = posts.length > 0 ? ["blog/", ...posts] : [];
-  const paths = ["", "talks/", "portfolio/", "about/", "contact/", ...topicIds.map(t => `topics/${t}/`), ...blog];
+  const paths = ["", "talks/", "labs/", "about/", "contact/", ...topicIds.map(t => `topics/${t}/`), ...blog];
   const urls = (["en", "es"] as const).flatMap(l => paths.map(p => `<url><loc>${siteConfig.url}/${l}/${p}</loc></url>`));
   return xml(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join("")}</urlset>`);
 }

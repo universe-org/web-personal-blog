@@ -1,16 +1,16 @@
 ---
 // What has been published, as tiles of different sizes: the newest article first and
-// biggest, then the projects, and the talks on a close-up of the map.
+// biggest, then the labs, and the talks on a close-up of the map.
 import TileArt from "./TileArt.astro";
 import { ui } from "../data/site";
-import { projects } from "../data/projects";
+import { labs } from "../data/labs";
 import { talksSorted, talksByCountry } from "../data/talks";
 import { postSlug, readingMinutes, formatDate, type Post } from "../data/posts";
 import { countries } from "../data/worldMap";
 
 interface Props { lang: "en" | "es"; latest?: Post }
 const { lang, latest } = Astro.props;
-const h = ui[lang].home, w = ui[lang].work;
+const h = ui[lang].home;
 
 // The map shows only the part of the world where there have been talks.
 const box = (d: string) => {
@@ -35,12 +35,12 @@ const near = shapes.filter(c => !visited.includes(c) && c.box[0] < x2 && c.box[2
       {latest.data.lab && <div class="art"><TileArt name={latest.data.lab} /></div>}
     </article>
   )}
-  {[...projects].reverse().slice(0, 3).map(p => (
-    <article class="tile work">
+  {[...labs].reverse().slice(0, 2).map(p => (
+    <article class="tile lab">
       <div class="art"><TileArt name={p.slug} /></div>
       <div>
-        <p class="kind">{w.kinds[p.kind]}</p>
-        <h3><a href={`/${lang}/portfolio/#${p.slug}`}>{p.title[lang]}</a></h3>
+        <p class="kind">{ui[lang].labs.one}</p>
+        <h3><a href={`/${lang}/labs/#${p.slug}`}>{p.title[lang]}</a></h3>
       </div>
     </article>
   ))}
@@ -74,10 +74,10 @@ const near = shapes.filter(c => !visited.includes(c) && c.box[0] < x2 && c.box[2
   h3 a, li a { color: var(--text); text-decoration: none; transition: color var(--ease); }
 
   /* One link, and the whole tile answers to it. */
-  :is(.lead, .work) h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
-  :is(.lead, .work):hover { border-color: var(--accent); }
-  :is(.lead, .work) h3 a:focus-visible { outline: none; }
-  :is(.lead, .work):has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  :is(.lead, .lab) h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  :is(.lead, .lab):hover { border-color: var(--accent); }
+  :is(.lead, .lab) h3 a:focus-visible { outline: none; }
+  :is(.lead, .lab):has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 
   .lead { grid-column: span 4; grid-row: span 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 1.5rem; padding: 2rem; }
   .lead .words { display: flex; flex-direction: column; align-self: stretch; }
@@ -86,11 +86,11 @@ const near = shapes.filter(c => !visited.includes(c) && c.box[0] < x2 && c.box[2
   .lead .meta { margin-top: auto; padding-top: 1.5rem; }
   .lead .art { align-self: center; margin-right: -3.5rem; aspect-ratio: 1; }
 
-  .work { grid-column: span 2; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
-  .work .art { max-width: 264px; }
-  .work h3 { margin-top: 0.25rem; }
+  .lab { grid-column: span 2; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
+  .lab .art { max-width: 264px; }
+  .lab h3 { margin-top: 0.25rem; }
 
-  .talks { grid-column: span 4; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.5rem; }
+  .talks { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.5rem; }
   .talks ul { margin: 0.75rem 0 1rem; }
   .talks li { padding: 0.625rem 0; border-top: 1px solid var(--rule-2); }
   .talks li a { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; letter-spacing: -0.01em; }
@@ -104,13 +104,19 @@ const near = shapes.filter(c => !visited.includes(c) && c.box[0] < x2 && c.box[2
   @media (max-width: 1000px) {
     .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lead { grid-column: span 2; grid-row: auto; }
-    .work, .talks { grid-column: auto; }
+    .lab { grid-column: auto; }
+    .talks { grid-column: span 2; }
     .talks { grid-template-columns: minmax(0, 1fr); }
     .talks svg { display: none; }
   }
   @media (max-width: 640px) {
     .bento { grid-template-columns: minmax(0, 1fr); }
-    .lead { grid-column: auto; grid-template-columns: minmax(0, 1fr); padding: 1.5rem; }
-    .lead .art { order: -1; width: min(100%, 14rem); margin: -0.75rem auto -1rem; }
+    .lead, .talks { grid-column: auto; }
+    .tile { padding: 1.25rem; }
+    .lead { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .lead .art { order: -1; width: min(100%, 11rem); margin: -0.5rem auto -0.75rem; }
+    .lead .about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .lead .meta { padding-top: 1rem; }
+    .lab .art { display: none; } /* the drawings add a whole screen of scrolling */
   }
 </style>

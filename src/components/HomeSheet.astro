@@ -5,7 +5,7 @@ import PostList from "./PostList.astro";
 import ClosingCta from "./ClosingCta.astro";
 import TopicIcon from "./TopicIcon.astro";
 import { ui } from "../data/site";
-import { projects } from "../data/projects";
+import { labs } from "../data/labs";
 import { talksSorted } from "../data/talks";
 import { getPosts } from "../data/posts";
 import { topics, topicIds } from "../data/topics";
@@ -15,14 +15,14 @@ const { lang } = Astro.props;
 const h = ui[lang].home;
 const all = await getPosts(lang), [latest, ...posts] = all.slice(0, 4);
 // The middle of the universe is the blog: one star per piece, in the colour of its first topic.
-const pieces = [...all.map(p => p.data.topics[0]), ...projects.map(p => p.topics[0]), ...talksSorted.map(t => t.topics[0])];
+const pieces = [...all.map(p => p.data.topics[0]), ...labs.map(p => p.topics[0]), ...talksSorted.map(t => t.topics[0])];
 ---
 <section class="hero">
   <h1>{h.headline}</h1>
   <p class="lede">{h.lede}</p>
   <div class="btn-row">
     {latest && <a href={`/${lang}/blog/`} class="btn btn-primary">{h.ctaBlog}</a>}
-    <a href={`/${lang}/portfolio/`} class:list={["btn", { "btn-primary": !latest }]}>{h.ctaWork}</a>
+    <a href={`/${lang}/labs/`} class:list={["btn", { "btn-primary": !latest }]}>{h.ctaLabs}</a>
     {!latest && <a href={`/${lang}/talks/`} class="btn">{h.ctaTalks}</a>}
   </div>
   <Scene lang={lang} name="universe">
@@ -39,7 +39,7 @@ const pieces = [...all.map(p => p.data.topics[0]), ...projects.map(p => p.topics
 <section>
   <div class="row-head">
     <h2>{h.published}</h2>
-    <a href={`/${lang}/portfolio/`}>{h.allWork}</a>
+    <a href={`/${lang}/labs/`}>{h.allLabs}</a>
   </div>
   <Bento lang={lang} latest={latest} />
 </section>
