@@ -7,7 +7,6 @@ tags: ["Azure", "Terraform", "Container Apps", "AI Search"]
 level: "Intermediate"
 validated: "Azure, in eastus and eastus2, on October 8 and 10, 2026"
 art: capacity
-draft: true
 ---
 
 ## The first time, trying again worked
@@ -42,7 +41,7 @@ I had checked the quota before starting, and it was fine. The problem is that qu
 
 Microsoft says so in its Container Apps guide: asking for more quota doesn’t fix a lack of capacity. I didn’t find an API that warns you, either. You find out when you try.
 
-There is one more detail in the AKS guide. When room is running low, subscriptions without an Enterprise Agreement are the first to be limited. A personal lab goes to the back of the line. I can’t confirm that is what happened to me, but it explains why something that works at your job can fail on your own account.
+There is one more detail in the AKS guide. When room is running low, subscriptions without an Enterprise Agreement are the first to be limited. Mine doesn’t have one, so I am in that group: a personal lab goes to the back of the line. That is why something that works on a company’s account can fail on yours.
 
 ## The ghost resource
 

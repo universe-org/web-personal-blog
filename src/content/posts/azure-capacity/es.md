@@ -7,7 +7,6 @@ tags: ["Azure", "Terraform", "Container Apps", "AI Search"]
 level: "Intermedio"
 validated: "Azure, en eastus y eastus2, el 8 y el 10 de octubre de 2026"
 art: capacity
-draft: true
 ---
 
 ## La primera vez, insistir funcionó
@@ -42,7 +41,7 @@ Antes de empezar había revisado la cuota, y estaba bien. El problema es que la 
 
 Microsoft lo dice en su guía de Container Apps: pedir más cuota no arregla la falta de capacidad. Tampoco encontré una API que avise antes. Lo sabes cuando lo intentas.
 
-Hay otro detalle en la guía de AKS. Cuando queda poco espacio, las suscripciones sin contrato empresarial (*Enterprise Agreement*) son las primeras en quedar limitadas. Un laboratorio personal va al final de la fila. No puedo confirmar que eso me pasara a mí, pero explica por qué a ti te puede fallar algo que en tu trabajo funciona.
+Hay otro detalle en la guía de AKS. Cuando queda poco espacio, las suscripciones sin contrato empresarial (*Enterprise Agreement*) son las primeras en quedar limitadas. La mía no lo tiene, así que estoy en ese grupo: un laboratorio personal va al final de la fila. Por eso algo que funciona en la cuenta de una empresa puede fallar en la tuya.
 
 ## El recurso fantasma
 
